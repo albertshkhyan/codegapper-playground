@@ -3,12 +3,13 @@
 @tailwind utilities;
 
 /*
- * CodeGapper — "workbook" design tokens
+ * CodeGapper — "graphite and pencil" design tokens
  *
- * The app is a programming workbook: blue-black ink on cool white paper with
- * pale blue ruling. Red is reserved for grading (wrong answers), green for
- * correct ones, and a highlighter yellow marks the gap you are working on.
- * Colors are RGB channels so Tailwind's opacity modifiers keep working.
+ * A sketchbook on a drafting table: graphite ink on neutral paper with no blue
+ * tint, and a yellow pencil as the one accent (focus, highlight, and the primary
+ * button in dark mode). Red is reserved for wrong answers, green for correct
+ * ones, amber for likely typos. Colors are RGB channels so Tailwind's opacity
+ * modifiers keep working.
  */
 
 /* Latin subset only, so the offline (PWA) cache stays small */
@@ -24,48 +25,54 @@
 @layer base {
   :root {
     color-scheme: light;
-    --canvas: 232 234 230;       /* the desk the sheets lie on */
-    --surface: 247 248 245;      /* panel chrome */
-    --raised: 255 255 255;       /* the sheet itself, fields */
-    --hover: 238 240 236;
-    --pressed: 226 229 224;
-    --rule: 211 220 229;         /* pale blue notebook ruling */
-    --rule-strong: 174 187 200;
-    --ink: 26 37 64;             /* blue-black fountain-pen ink */
-    --ink-soft: 58 70 96;
-    --graphite: 97 107 125;
-    --faint: 138 147 163;
-    --on-ink: 247 248 245;
-    --mark: 194 31 47;           /* teacher's red pen */
-    --ok: 28 110 75;
-    --highlight: 255 227 90;     /* highlighter */
-    --on-highlight: 26 37 64;
-    --warn: 138 90 0;
-    --margin: 233 163 168;       /* exercise-book margin line */
-    --scrim: 14 20 34;
+    --canvas: 231 230 225;       /* the drafting table */
+    --surface: 244 243 239;      /* panel chrome */
+    --raised: 252 252 250;       /* the sheet itself, fields */
+    --hover: 237 236 231;
+    --pressed: 227 226 220;
+    --rule: 220 218 211;         /* faint pencil ruling */
+    --rule-strong: 189 186 177;
+    --ink: 38 37 35;             /* graphite */
+    --ink-soft: 66 64 60;
+    --graphite: 102 99 93;
+    --faint: 141 137 129;
+    --on-ink: 252 252 250;
+    --primary: 38 37 35;         /* primary button */
+    --on-primary: 252 252 250;
+    --mark: 194 54 31;           /* red pencil */
+    --ok: 42 117 72;
+    --highlight: 247 212 76;     /* yellow pencil */
+    --pencil: 247 212 76;        /* brand yellow, same in both modes */
+    --on-highlight: 38 37 35;
+    --warn: 142 98 0;
+    --margin: 232 180 168;       /* margin line */
+    --scrim: 20 19 17;
   }
 
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --canvas: 15 20 32;
-    --surface: 21 27 41;
-    --raised: 27 34 51;
-    --hover: 35 43 62;
-    --pressed: 44 53 73;
-    --rule: 42 51 71;
-    --rule-strong: 61 72 97;
-    --ink: 231 234 240;
-    --ink-soft: 195 201 213;
-    --graphite: 142 151 168;
-    --faint: 107 116 135;
-    --on-ink: 18 24 38;
-    --mark: 255 122 122;
-    --ok: 111 211 161;
-    --highlight: 232 197 71;
-    --on-highlight: 18 24 38;
-    --warn: 232 197 71;
-    --margin: 92 46 58;
-    --scrim: 5 8 15;
+    --canvas: 22 22 21;          /* charcoal, no blue */
+    --surface: 29 29 27;
+    --raised: 36 36 34;
+    --hover: 44 44 41;
+    --pressed: 53 52 49;
+    --rule: 51 50 47;
+    --rule-strong: 74 72 68;
+    --ink: 236 234 228;
+    --ink-soft: 208 205 197;
+    --graphite: 161 157 148;
+    --faint: 122 119 112;
+    --on-ink: 29 29 27;
+    --primary: 247 212 76;       /* the yellow pencil carries the action in the dark */
+    --on-primary: 29 29 27;
+    --mark: 255 138 115;
+    --ok: 127 207 152;
+    --pencil: 247 212 76;
+    --highlight: 138 112 26;     /* deep enough that light text stays readable on it */
+    --on-highlight: 255 243 196;
+    --warn: 242 193 78;
+    --margin: 74 44 38;
+    --scrim: 6 6 5;
   }
 
   html {
@@ -115,14 +122,14 @@
 }
 
 @layer components {
-  /* Buttons: one primary (ink), one secondary (outlined), one quiet (text) */
+  /* Buttons: one primary (graphite; pencil yellow in dark), one secondary (outlined), one quiet (text) */
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] border px-3 py-1.5 text-sm font-medium
       transition-colors duration-150 touch-manipulation select-none
       disabled:cursor-not-allowed disabled:opacity-45 min-h-[44px] md:min-h-[34px];
   }
   .btn-primary {
-    @apply btn border-ink bg-ink text-on-ink hover:bg-ink-soft hover:border-ink-soft active:bg-ink;
+    @apply btn border-primary bg-primary text-on-primary hover:bg-primary/85 hover:border-primary/85 active:bg-primary;
   }
   .btn-secondary {
     @apply btn border-rule-strong bg-raised text-ink hover:bg-hover active:bg-pressed;

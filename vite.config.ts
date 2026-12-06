@@ -5,7 +5,7 @@ import Terminal from 'vite-plugin-terminal'
 
 const PWA_APP_NAME = 'CodeGapper Playground'
 const PWA_SHORT_NAME = 'CodeGapper'
-const PWA_THEME_COLOR = '#1a2540'
+const PWA_THEME_COLOR = '#262523'
 const PWA_DESCRIPTION =
   'Interactive JavaScript learning tool that generates fill-in-the-blanks exercises from your code using AST parsing.'
 
@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
           short_name: PWA_SHORT_NAME,
           description: PWA_DESCRIPTION,
           theme_color: PWA_THEME_COLOR,
-          background_color: '#e8eae6',
+          background_color: '#e7e6e1',
           display: 'standalone',
           start_url: base,
           icons: [

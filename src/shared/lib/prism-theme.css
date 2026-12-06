@@ -5,25 +5,25 @@
  */
 
 :root {
-  --syn-text: #1a2540;
-  --syn-comment: #7a8496;
-  --syn-keyword: #1f3fa8;
-  --syn-string: #2d6a3e;
-  --syn-number: #8a3b8f;
-  --syn-function: #7a4a12;
-  --syn-property: #3a4660;
-  --syn-punct: #5a6478;
+  --syn-text: #262523;
+  --syn-comment: #8d8981;
+  --syn-keyword: #5b3e96;
+  --syn-string: #3b7336;
+  --syn-number: #a2365c;
+  --syn-function: #8a5310;
+  --syn-property: #42403c;
+  --syn-punct: #66635d;
 }
 
 :root[data-theme='dark'] {
-  --syn-text: #e7eaf0;
-  --syn-comment: #7c8699;
-  --syn-keyword: #8fb0ff;
-  --syn-string: #9ad7a8;
-  --syn-number: #e2a6e6;
-  --syn-function: #f0c483;
-  --syn-property: #c3c9d5;
-  --syn-punct: #9aa3b5;
+  --syn-text: #eceae4;
+  --syn-comment: #8a867e;
+  --syn-keyword: #c3a6f0;
+  --syn-string: #a8d59a;
+  --syn-number: #f2a0b8;
+  --syn-function: #f0b878;
+  --syn-property: #d0cdc5;
+  --syn-punct: #a19d94;
 }
 
 code[class*='language-'],

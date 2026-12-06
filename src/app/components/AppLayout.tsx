@@ -207,7 +207,7 @@ export const AppLayout: React.FC = () => {
               </Suspense>
             </div>
             <div
-              className="transition-all duration-300 ease-in-out motion-reduce:duration-0 min-h-0"
+              className="transition-all duration-300 ease-in-out motion-reduce:duration-0 min-h-0 min-w-0"
               style={{
                 ...(isMobile
                   ? {

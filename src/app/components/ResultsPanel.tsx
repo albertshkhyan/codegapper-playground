@@ -89,7 +89,7 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
         : result.incorrectGaps.length > 0 && result.closeGaps.length === result.incorrectGaps.length
           ? 'Nearly: check the spelling where it’s underlined.'
           : result.closeGaps.length > 0
-            ? 'Crossed out: wrong. Underlined: check the spelling.'
+            ? 'Crossed out: wrong. Underlined: a typo.'
             : result.incorrectGaps.length > 0
               ? 'Fix the answers crossed out in red.'
           : 'Fill in the rest, then check again.';
@@ -117,7 +117,7 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
 
       {/* One segment per gap, in reading order. Stays on one line however many gaps there are. */}
       <ol
-        className="order-last md:order-none basis-full md:basis-auto flex-1 min-w-0 flex items-center gap-[3px]"
+        className="order-last md:order-none basis-full md:basis-auto flex-1 min-w-0 md:min-w-[96px] flex items-center gap-[3px]"
         aria-label="Gaps"
       >
         {gapIds.map((id, index) => {
@@ -155,8 +155,8 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
           title={hintTarget === null ? 'No gaps need a hint' : `Hint for gap ${hintTarget} (Ctrl/Cmd + /)`}
         >
           <Lightbulb className="w-4 h-4" />
-          <span className="hidden sm:inline">Hint</span>
-          <span className="sr-only sm:hidden">Hint</span>
+          <span className="hidden 2xl:inline">Hint</span>
+          <span className="sr-only 2xl:hidden">Hint</span>
         </button>
         <button
           type="button"
@@ -165,8 +165,8 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
           aria-pressed={showAnswers}
           title={showAnswers ? 'Hide the answers' : 'Write the answers above the gaps'}
         >
-          <span className="sm:hidden">Answers</span>
-          <span className="hidden sm:inline">{showAnswers ? 'Hide answers' : 'Show answers'}</span>
+          <span className="2xl:hidden">{showAnswers ? 'Hide' : 'Answers'}</span>
+          <span className="hidden 2xl:inline">{showAnswers ? 'Hide answers' : 'Show answers'}</span>
         </button>
         <button
           type="button"

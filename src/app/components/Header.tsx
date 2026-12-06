@@ -208,7 +208,7 @@ export const Header: React.FC<HeaderProps> = ({ onShowToast, onSaveSessionRef, o
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
                 <rect x="1" y="1" width="20" height="20" rx="4" className="fill-ink" />
                 <rect x="5" y="7" width="12" height="1.6" rx="0.8" className="fill-on-ink" opacity="0.55" />
-                <rect x="5" y="12.5" width="7" height="3.2" rx="0.6" className="fill-highlight" />
+                <rect x="5" y="12.5" width="7" height="3.2" rx="0.6" className="fill-pencil" />
               </svg>
               <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">CodeGapper</span>
             </a>
