@@ -248,6 +248,21 @@
 .gap[data-state='correct'] .gap-num { color: rgb(var(--ok)); }
 .gap[data-state='wrong'] .gap-num { color: rgb(var(--mark)); }
 
+/* A hint pencilled in above the gap: same place as a correction, but quieter */
+.gap-hint {
+  position: absolute;
+  bottom: calc(100% + 0.1em);
+  left: 1.1em;
+  white-space: pre;
+  font-family: theme('fontFamily.mono');
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: rgb(var(--graphite));
+  pointer-events: none;
+  user-select: none;
+}
+
 /* The correction a teacher writes above a wrong answer */
 .gap-correction {
   position: absolute;

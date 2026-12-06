@@ -67,6 +67,14 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
                 <span className="text-faint text-xs">/</span>
                 <kbd className="px-2 py-1 bg-surface border border-rule-strong rounded text-xs font-mono text-ink">Cmd</kbd>
                 <span className="text-faint text-xs">+</span>
+                <kbd className="px-2 py-1 bg-surface border border-rule-strong rounded text-xs font-mono text-ink">/</kbd>
+                <span className="text-ink-soft ml-2 text-xs">Hint for the current gap (press again for more)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <kbd className="px-2 py-1 bg-surface border border-rule-strong rounded text-xs font-mono text-ink">Ctrl</kbd>
+                <span className="text-faint text-xs">/</span>
+                <kbd className="px-2 py-1 bg-surface border border-rule-strong rounded text-xs font-mono text-ink">Cmd</kbd>
+                <span className="text-faint text-xs">+</span>
                 <kbd className="px-2 py-1 bg-surface border border-rule-strong rounded text-xs font-mono text-ink">S</kbd>
                 <span className="text-ink-soft ml-2 text-xs">Save session</span>
               </div>

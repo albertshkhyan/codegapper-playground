@@ -165,6 +165,9 @@ export const Header: React.FC<HeaderProps> = ({ onShowToast, onSaveSessionRef, o
         answerKey: session.answerKey,
         userAnswers: session.userAnswers || {},
         hasChecked: false,
+        showAnswers: false,
+        hints: {},
+        activeGapId: null,
       });
     } else {
       setTimeout(() => {

@@ -8,6 +8,7 @@ const SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: [MOD, 'G'], label: 'New gaps' },
   { keys: ['Enter'], label: 'Next gap' },
   { keys: ['Shift', 'Enter'], label: 'Previous gap' },
+  { keys: [MOD, '/'], label: 'Hint' },
   { keys: [MOD, 'S'], label: 'Save' },
 ];
 

@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, forwardRef, useState } from 'react';
+import { Lightbulb } from 'lucide-react';
 import { useGapStore } from '../../store/useGapStore';
 import { useGapStates, focusGap, type GapState } from './worksheetState';
 
@@ -35,6 +36,9 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
   const showAnswers = useGapStore((state) => state.showAnswers);
   const setShowAnswers = useGapStore((state) => state.setShowAnswers);
   const userAnswers = useGapStore((state) => state.userAnswers);
+  const hints = useGapStore((state) => state.hints);
+  const activeGapId = useGapStore((state) => state.activeGapId);
+  const takeHint = useGapStore((state) => state.takeHint);
   const states = useGapStates();
   // Re-key the marks on every check so the grading animation replays
   const [checkRound, setCheckRound] = useState(0);
@@ -44,6 +48,17 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
   const filledCount = gapIds.filter((id) => userAnswers[id]?.trim()).length;
   const result = hasChecked ? validateAnswers() : null;
   const correctCount = result?.correctCount ?? 0;
+  const hintCount = Object.values(hints).reduce((n, level) => n + level, 0);
+
+  // Hint the gap you are in; otherwise the first one that still needs work
+  const needsWork = (id: number) => states[id] !== 'correct' && (hints[id] ?? 0) < 3;
+  const hintTarget =
+    activeGapId !== null && needsWork(activeGapId) ? activeGapId : (gapIds.find(needsWork) ?? null);
+  const handleHint = () => {
+    if (hintTarget === null) return;
+    takeHint(hintTarget);
+    focusGap(document.querySelector('[data-worksheet]'), hintTarget);
+  };
 
   useEffect(() => {
     if (hasChecked && totalCount > 0 && correctCount === totalCount) {
@@ -82,6 +97,7 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
     headline = `${filledCount} of ${totalCount} filled`;
     detail = 'Enter moves to the next gap.';
   }
+  if (hintCount > 0) detail = `${detail} ${hintCount === 1 ? '1 hint' : `${hintCount} hints`} used.`;
 
   return (
     <section
@@ -129,6 +145,19 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
       </ol>
 
       <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          // Keep focus in the gap so the hint appears where you are typing
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={handleHint}
+          disabled={hintTarget === null}
+          className="btn-quiet disabled:opacity-40"
+          title={hintTarget === null ? 'No gaps need a hint' : `Hint for gap ${hintTarget} (Ctrl/Cmd + /)`}
+        >
+          <Lightbulb className="w-4 h-4" />
+          <span className="hidden sm:inline">Hint</span>
+          <span className="sr-only sm:hidden">Hint</span>
+        </button>
         <button
           type="button"
           onClick={() => setShowAnswers(!showAnswers)}

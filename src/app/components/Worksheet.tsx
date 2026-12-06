@@ -4,6 +4,7 @@ import type { Segment } from '../../shared/lib/gapEngine/types';
 import { highlightCode } from '../../shared/utils/prismLoader';
 import '../../shared/lib/prism-theme.css';
 import { useGapStates, focusGap } from './worksheetState';
+import { hintText } from '../../shared/lib/gapEngine/hints';
 
 // Gaps start at a fixed width and grow with what is typed, so their size
 // never hints at the length of the answer.
@@ -67,6 +68,9 @@ export const Worksheet: React.FC<WorksheetProps> = ({ idPrefix, containerRef }) 
   const setUserAnswer = useGapStore((s) => s.setUserAnswer);
   const showAnswers = useGapStore((s) => s.showAnswers);
   const language = useGapStore((s) => s.selectedLanguage);
+  const hints = useGapStore((s) => s.hints);
+  const takeHint = useGapStore((s) => s.takeHint);
+  const setActiveGapId = useGapStore((s) => s.setActiveGapId);
 
   const lines = useMemo(() => toLines(segments), [segments]);
   const highlighted = useHighlighted(segments, language);
@@ -77,6 +81,11 @@ export const Worksheet: React.FC<WorksheetProps> = ({ idPrefix, containerRef }) 
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, gapId: number) => {
+    if (e.key === '/' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      takeHint(gapId);
+      return;
+    }
     if (e.key !== 'Enter' || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     const index = gapIds.indexOf(gapId);
@@ -115,6 +124,8 @@ export const Worksheet: React.FC<WorksheetProps> = ({ idPrefix, containerRef }) 
               const value = userAnswers[segment.id] ?? '';
               const width = Math.min(MAX_GAP_CH, Math.max(MIN_GAP_CH, value.length + 1));
               const revealCorrection = showAnswers && state !== 'correct';
+              const hintLevel = hints[segment.id];
+              const hint = !revealCorrection && hintLevel && state !== 'correct' ? hintText(segment.answer, hintLevel) : null;
               const label =
                 state === 'correct'
                   ? `Gap ${segment.id}, correct`
@@ -143,8 +154,14 @@ export const Worksheet: React.FC<WorksheetProps> = ({ idPrefix, containerRef }) 
                     value={value}
                     onChange={(e) => setUserAnswer(segment.id, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, segment.id)}
+                    onFocus={() => setActiveGapId(segment.id)}
                     style={{ width: `${width}ch` }}
                   />
+                  {hint && (
+                    <span className="gap-hint" aria-live="polite" aria-label={`Hint: ${hint}`}>
+                      {hint}
+                    </span>
+                  )}
                   {revealCorrection && (
                     <span className="gap-correction" aria-label={`Answer: ${segment.answer}`}>
                       {segment.answer}

@@ -5,6 +5,7 @@ import type { Segment } from '../shared/lib/gapEngine/types';
 import type { GapSettings } from '../shared/lib/gapEngine/settings';
 import { defaultGapSettings } from '../shared/lib/gapEngine/settings';
 import { DEFAULT_LANGUAGE } from '../shared/constants/languages';
+import type { HintLevel } from '../shared/lib/gapEngine/hints';
 
 interface GapStore {
   inputCode: string;
@@ -16,6 +17,10 @@ interface GapStore {
   hasChecked: boolean;
   /** Whether the answer key is revealed on the worksheet */
   showAnswers: boolean;
+  /** Hint level per gap: 1 = first letter, 2 = length too, 3 = whole answer */
+  hints: Record<number, HintLevel>;
+  /** Last gap the learner was in, so the Hint button knows where to help */
+  activeGapId: number | null;
   selectedLanguage: string;
   /** Message from the last failed gap generation; null when it succeeded. */
   generateError: string | null;
@@ -28,6 +33,9 @@ interface GapStore {
   resetGapSettings: () => void;
   setHasChecked: (checked: boolean) => void;
   setShowAnswers: (show: boolean) => void;
+  /** Raise the hint level of a gap by one (up to the whole answer) */
+  takeHint: (gapId: number) => void;
+  setActiveGapId: (gapId: number | null) => void;
   setSelectedLanguage: (language: string) => void;
   clearGenerateError: () => void;
   validateAnswers: () => ValidationResult;
@@ -43,9 +51,13 @@ const initialState = {
   status: 'todo' as SessionStatus,
   hasChecked: false,
   showAnswers: false,
+  hints: {} as Record<number, HintLevel>,
+  activeGapId: null as number | null,
   selectedLanguage: DEFAULT_LANGUAGE,
   generateError: null as string | null,
 };
+
+export type { HintLevel };
 
 export const useGapStore = create<GapStore>((set, get) => ({
   ...initialState,
@@ -70,6 +82,8 @@ export const useGapStore = create<GapStore>((set, get) => ({
           userAnswers: {},
           hasChecked: false,
           showAnswers: false,
+          hints: {},
+          activeGapId: null,
           generateError: null,
         });
       } catch (error) {
@@ -109,6 +123,18 @@ export const useGapStore = create<GapStore>((set, get) => ({
 
   setShowAnswers: (show: boolean) => {
     set({ showAnswers: show });
+  },
+
+  takeHint: (gapId: number) => {
+    set((state) => {
+      if (!(gapId in state.answerKey)) return state;
+      const level = Math.min(3, (state.hints[gapId] ?? 0) + 1) as HintLevel;
+      return { hints: { ...state.hints, [gapId]: level } };
+    });
+  },
+
+  setActiveGapId: (gapId: number | null) => {
+    set({ activeGapId: gapId });
   },
 
   setSelectedLanguage: (language: string) => {
