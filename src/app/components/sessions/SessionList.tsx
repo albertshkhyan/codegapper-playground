@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronRight, Download, GripVertical, HelpCircle, Pencil, Search, Upload } from 'lucide-react';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, BookOpen, ChevronRight, Download, GripVertical, HelpCircle, Pencil, Search, Upload } from 'lucide-react';
 import { useSessionStore } from '../../../store/useSessionStore';
 import { useGapStore } from '../../../store/useGapStore';
 import { sessionStorage, type SessionData, type SessionStatus } from '../../../utils/sessionStorage';
@@ -15,6 +15,8 @@ import { GroupEditModal } from '../GroupEditModal';
 import { SessionRow } from './SessionRow';
 import { ImportFormatDialog, ImportPreviewDialog } from './ImportDialogs';
 import { useSessionDragDrop } from './useSessionDragDrop';
+import { COLLECTIONS, type CollectionInfo } from '../../../collections';
+import { planCollectionImport } from '../../../collections/planCollectionImport';
 import {
   UNGROUPED,
   filterAndSort,
@@ -68,6 +70,7 @@ export const SessionList: React.FC<SessionListProps> = ({ isOpen, onClose, onLoa
   const [importPreview, setImportPreview] = useState<ImportValidationResult | null>(null);
   const [showFormat, setShowFormat] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [addingCollection, setAddingCollection] = useState<string | null>(null);
 
   const baseView = useMemo(() => groupSessions(sessions, sessionStorage.getGroupOrder()), [sessions]);
   const view = useMemo(
@@ -153,6 +156,42 @@ export const SessionList: React.FC<SessionListProps> = ({ isOpen, onClose, onLoa
     const n = importPreview.validSessions.length;
     onShowToast?.(n === 1 ? `Imported "${importPreview.validSessions[0].displayName}"` : `Imported ${n} sessions`, 'success');
     setImportPreview(null);
+  };
+
+  const addCollection = async (collection: CollectionInfo) => {
+    setAddingCollection(collection.id);
+    try {
+      const raw = await collection.load();
+      const plan = planCollectionImport(raw, sessionStorage.getAll(), collection.groupName);
+      if (plan.toAdd.length === 0) {
+        onShowToast?.(
+          plan.skipped.length > 0
+            ? `${collection.title} is already in your sessions.`
+            : `Could not read ${collection.title}: ${plan.invalid[0]?.reason ?? 'no problems found'}`,
+          plan.skipped.length > 0 ? 'info' : 'error'
+        );
+        return;
+      }
+      plan.toAdd.forEach((s) => sessionStorage.save(s));
+      plan.groups.forEach((g) => sessionStorage.saveGroup(g));
+      const order = sessionStorage.getGroupOrder();
+      const missing = plan.groups.filter((g) => !order.includes(g));
+      if (order.length > 0 && missing.length > 0) sessionStorage.saveGroupOrder([...order, ...missing]);
+      loadSessions();
+      setCollapsed((prev) => {
+        const next = new Set(prev);
+        plan.groups.forEach((g) => next.delete(g));
+        return next;
+      });
+      const n = plan.toAdd.length;
+      const extra = plan.skipped.length > 0 ? ` (${plan.skipped.length} already there)` : '';
+      onShowToast?.(`Added ${n === 1 ? '1 problem' : `${n} problems`} from ${collection.title}${extra}`, 'success');
+    } catch (error) {
+      console.error('Failed to load collection', error);
+      onShowToast?.(`Could not load ${collection.title}. Try again.`, 'error');
+    } finally {
+      setAddingCollection(null);
+    }
   };
 
   const handleExport = () => {
@@ -325,6 +364,23 @@ export const SessionList: React.FC<SessionListProps> = ({ isOpen, onClose, onLoa
                 <HelpCircle className="w-4 h-4" />
               </button>
             </div>
+            {COLLECTIONS.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1">
+                {COLLECTIONS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => addCollection(c)}
+                    disabled={addingCollection !== null}
+                    title={`Add the ${c.title} problems as sessions in the “${c.groupName}” group`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    {addingCollection === c.id ? 'Adding…' : `Add ${c.title}`}
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         }
       >
@@ -345,6 +401,25 @@ export const SessionList: React.FC<SessionListProps> = ({ isOpen, onClose, onLoa
                 >
                   Save current worksheet
                 </button>
+              )}
+              {COLLECTIONS.length > 0 && (
+                <p className="mt-6 text-sm text-graphite leading-relaxed">
+                  Or start from a collection:{' '}
+                  {COLLECTIONS.map((c, i) => (
+                    <React.Fragment key={c.id}>
+                      {i > 0 && ', '}
+                      <button
+                        type="button"
+                        className="text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-ink disabled:opacity-50"
+                        onClick={() => addCollection(c)}
+                        disabled={addingCollection !== null}
+                      >
+                        {addingCollection === c.id ? 'adding…' : c.title}
+                      </button>
+                    </React.Fragment>
+                  ))}
+                  .
+                </p>
               )}
             </div>
           ) : isViewEmpty(view) ? (
