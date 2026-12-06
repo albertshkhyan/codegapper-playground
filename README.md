@@ -2,6 +2,8 @@
 
 **Learn code by writing it back from memory.** Paste any JavaScript and CodeGapper blanks out the parts worth remembering: function names, properties, operators, keywords. You fill them back in. It works like a worksheet for code, and it comes with all 75 LeetCode 75 problems built in.
 
+**[Try it in your browser →](https://albertshkhyan.github.io/codegapper-playground/)** No sign-up needed, and it works offline once loaded.
+
 ![CodeGapper worksheet: a LeetCode solution with gaps, one typo flagged, one hint used](./docs/screenshots/worksheet-light.png)
 
 Reading a solution makes you feel like you know it. Writing it back shows whether you do. CodeGapper turns any snippet into active recall practice in one click, so you stop rereading and start retrieving.
