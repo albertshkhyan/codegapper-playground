@@ -89,6 +89,16 @@ export const AppLayout: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  // Surface gap generation failures (e.g. syntax errors) instead of failing silently
+  const generateError = useGapStore((s) => s.generateError);
+  const clearGenerateError = useGapStore((s) => s.clearGenerateError);
+  useEffect(() => {
+    if (!generateError) return;
+    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+    setToasts((prev) => [...prev, { id, message: `Could not generate gaps: ${generateError}`, type: 'error' }]);
+    clearGenerateError();
+  }, [generateError, clearGenerateError]);
+
   // Keyboard shortcuts handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

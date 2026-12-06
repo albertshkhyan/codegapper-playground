@@ -30,12 +30,14 @@ export function validateAnswers(
   const correctCount = correctGaps.length;
 
   let hint = '';
-  if (correctCount === totalCount) {
+  if (totalCount === 0) {
+    hint = 'No gaps to check. Generate gaps first.';
+  } else if (correctCount === totalCount) {
     hint = 'Perfect! All answers are correct.';
-  } else if (correctCount === 0 && totalCount > 0) {
+  } else if (correctCount === 0) {
     hint = 'Try again! Review the code structure.';
   } else if (incorrectGaps.length > 0) {
-    hint = 'Almost there! Review your last answer.';
+    hint = 'Almost there! Fix the answers highlighted in red.';
   } else {
     hint = 'Fill in all the gaps to continue.';
   }

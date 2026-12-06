@@ -15,6 +15,8 @@ interface GapStore {
   status: SessionStatus;
   hasChecked: boolean;
   selectedLanguage: string;
+  /** Message from the last failed gap generation; null when it succeeded. */
+  generateError: string | null;
 
   setInputCode: (code: string) => void;
   generateGaps: () => void;
@@ -24,6 +26,7 @@ interface GapStore {
   resetGapSettings: () => void;
   setHasChecked: (checked: boolean) => void;
   setSelectedLanguage: (language: string) => void;
+  clearGenerateError: () => void;
   validateAnswers: () => {
     correctCount: number;
     totalCount: number;
@@ -43,6 +46,7 @@ const initialState = {
   status: 'todo' as SessionStatus,
   hasChecked: false,
   selectedLanguage: DEFAULT_LANGUAGE,
+  generateError: null as string | null,
 };
 
 export const useGapStore = create<GapStore>((set, get) => ({
@@ -67,9 +71,12 @@ export const useGapStore = create<GapStore>((set, get) => ({
           answerKey,
           userAnswers: {},
           hasChecked: false,
+          generateError: null,
         });
       } catch (error) {
         console.error('Failed to generate gaps:', error);
+        const message = error instanceof Error ? error.message : String(error);
+        set({ generateError: message });
       }
     });
   },
@@ -90,7 +97,9 @@ export const useGapStore = create<GapStore>((set, get) => ({
     set((state) => ({
       userAnswers: {
         ...state.userAnswers,
-        [gapId]: value.trim(),
+        // Keep the raw value so users can type spaces (e.g. 'hello world');
+        // validateAnswers trims when comparing.
+        [gapId]: value,
       },
     }));
   },
@@ -101,6 +110,10 @@ export const useGapStore = create<GapStore>((set, get) => ({
 
   setSelectedLanguage: (language: string) => {
     set({ selectedLanguage: language });
+  },
+
+  clearGenerateError: () => {
+    set({ generateError: null });
   },
 
   validateAnswers: () => {

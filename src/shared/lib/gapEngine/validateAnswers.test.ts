@@ -21,7 +21,7 @@ describe('validateAnswers', () => {
     expect(result.totalCount).toBe(2);
     expect(result.correctGaps).toEqual([0]);
     expect(result.incorrectGaps).toEqual([1]);
-    expect(result.hint).toBe('Almost there! Review your last answer.');
+    expect(result.hint).toBe('Almost there! Fix the answers highlighted in red.');
   });
 
   it('normalizes whitespace via trim when comparing', () => {
@@ -58,7 +58,7 @@ describe('validateAnswers', () => {
     expect(result.totalCount).toBe(0);
     expect(result.correctGaps).toEqual([]);
     expect(result.incorrectGaps).toEqual([]);
-    expect(result.hint).toBe('Perfect! All answers are correct.');
+    expect(result.hint).toBe('No gaps to check. Generate gaps first.');
   });
 
   it('hint is "Try again" when all provided answers are wrong', () => {

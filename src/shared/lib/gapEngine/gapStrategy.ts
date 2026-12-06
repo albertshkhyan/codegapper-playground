@@ -41,6 +41,51 @@ function shuffleArray<T>(array: T[], random: () => number = Math.random): T[] {
   return shuffled;
 }
 
+/**
+ * Locate a binary/logical operator in the source between the end of the left
+ * operand and the start of the right operand. Skips whitespace, parentheses and
+ * comments so an operator-like character inside a comment is never matched.
+ * Returns -1 if the operator cannot be found.
+ */
+export function findOperatorStart(code: string, from: number, to: number, operator: string): number {
+  let i = from;
+  while (i < to) {
+    const ch = code[i];
+    if (ch === '(' || ch === ')' || /\s/.test(ch)) {
+      i++;
+    } else if (code.startsWith('//', i)) {
+      const nl = code.indexOf('\n', i);
+      i = nl === -1 ? to : nl + 1;
+    } else if (code.startsWith('/*', i)) {
+      const close = code.indexOf('*/', i + 2);
+      i = close === -1 ? to : close + 2;
+    } else if (code.startsWith(operator, i) && i + operator.length <= to) {
+      return i;
+    } else {
+      return -1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Sort by position and drop any node that overlaps an earlier one, so the same
+ * source range can never become two gaps (e.g. a literal that is also an array
+ * element). Nodes with identical ranges are collapsed to one.
+ */
+export function removeOverlappingNodes(nodes: EligibleNode[]): EligibleNode[] {
+  const sorted = [...nodes].sort((a, b) => a.start - b.start || a.end - b.end);
+  const result: EligibleNode[] = [];
+  let lastEnd = -1;
+  for (const node of sorted) {
+    if (node.start >= lastEnd) {
+      result.push(node);
+      lastEnd = node.end;
+    }
+  }
+  return result;
+}
+
 export function collectAllEligibleNodes(
   ast: Node,
   originalCode: string,
@@ -49,10 +94,11 @@ export function collectAllEligibleNodes(
   const eligibleNodes: EligibleNode[] = [];
 
   traverse(ast, {
-    enter(node: Node) {
+    enter(node: Node, parent?: Node) {
       if (
         settings.nodeTypes.properties &&
         node.type === 'MemberExpression' &&
+        !node.computed &&
         node.property.type === 'Identifier'
       ) {
         const memberExpr = node as MemberExpression;
@@ -103,13 +149,9 @@ export function collectAllEligibleNodes(
           const rightNode = expr.right as NodeWithLocation;
           
           if (leftNode.end !== undefined && rightNode.start !== undefined) {
-            const betweenCode = originalCode.substring(leftNode.end, rightNode.start);
-            const trimmedBetween = betweenCode.trim();
-            const operatorIndex = trimmedBetween.indexOf(operator);
-            
-            if (operatorIndex !== -1) {
-              const leadingWhitespace = betweenCode.length - betweenCode.trimStart().length;
-              const operatorStart = leftNode.end + leadingWhitespace + operatorIndex;
+            const operatorStart = findOperatorStart(originalCode, leftNode.end, rightNode.start, operator);
+
+            if (operatorStart !== -1) {
               const operatorEnd = operatorStart + operator.length;
               
               if (!shouldExcludeNode(operator, settings)) {
@@ -141,7 +183,10 @@ export function collectAllEligibleNodes(
           let shouldInclude = false;
           if (typeof value === 'string' && settings.nodeTypes.literals.strings) {
             shouldInclude = true;
-          } else if (typeof value === 'number' && settings.nodeTypes.literals.numbers) {
+          } else if (
+            (typeof value === 'number' || typeof value === 'bigint') &&
+            settings.nodeTypes.literals.numbers
+          ) {
             shouldInclude = true;
           } else if (typeof value === 'boolean' && settings.nodeTypes.literals.booleans) {
             shouldInclude = true;
@@ -155,6 +200,50 @@ export function collectAllEligibleNodes(
               end: literalNode.end,
               answer,
             });
+          }
+        }
+      }
+
+      // `undefined` is an Identifier in the AST, not a Literal
+      if (
+        settings.nodeTypes.literals.nullUndefined &&
+        node.type === 'Identifier' &&
+        node.name === 'undefined'
+      ) {
+        const idNode = node as NodeWithLocation;
+        if (idNode.start !== undefined && idNode.end !== undefined && !shouldExcludeNode('undefined', settings)) {
+          eligibleNodes.push({ start: idNode.start, end: idNode.end, answer: 'undefined' });
+        }
+      }
+
+      // Object literal keys: { foo: 1 }, { 'bar': 2 }, { baz() {} }
+      // Skips computed keys, shorthand ({ x }) and destructuring patterns.
+      if (
+        settings.nodeTypes.objectKeys &&
+        node.type === 'Property' &&
+        parent?.type === 'ObjectExpression' &&
+        !node.computed &&
+        !node.shorthand &&
+        (node.key.type === 'Identifier' || (node.key.type === 'Literal' && typeof node.key.value === 'string'))
+      ) {
+        const keyNode = node.key as NodeWithLocation;
+        if (keyNode.start !== undefined && keyNode.end !== undefined) {
+          const answer = originalCode.substring(keyNode.start, keyNode.end);
+          if (!shouldExcludeNode(answer, settings)) {
+            eligibleNodes.push({ start: keyNode.start, end: keyNode.end, answer });
+          }
+        }
+      }
+
+      // Simple array elements: [a, 1, 'x'] (identifiers and literals only)
+      if (settings.nodeTypes.arrayElements && node.type === 'ArrayExpression') {
+        for (const element of node.elements) {
+          if (!element || (element.type !== 'Identifier' && element.type !== 'Literal')) continue;
+          const elNode = element as NodeWithLocation;
+          if (elNode.start === undefined || elNode.end === undefined) continue;
+          const answer = originalCode.substring(elNode.start, elNode.end);
+          if (!shouldExcludeNode(answer, settings)) {
+            eligibleNodes.push({ start: elNode.start, end: elNode.end, answer });
           }
         }
       }
@@ -358,7 +447,7 @@ export function collectAllEligibleNodes(
     },
     });
 
-  return eligibleNodes;
+  return removeOverlappingNodes(eligibleNodes);
 }
 
 export function selectRandomGapNodes(
