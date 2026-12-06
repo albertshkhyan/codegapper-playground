@@ -1,6 +1,11 @@
 import type { SessionData } from '../utils/sessionStorage';
-import { normalizeSessionImport, validateSessionImportItem, type SessionImportItem } from '../utils/sessionImport';
-import { defaultGapSettings } from '../shared/lib/gapEngine/settings';
+import {
+  deepMergeGapSettings,
+  normalizeSessionImport,
+  validateSessionImportItem,
+  type SessionImportItem,
+} from '../utils/sessionImport';
+import type { GapSettings } from '../shared/lib/gapEngine/settings';
 
 /**
  * One problem in a bundled collection. Either a full session export (with
@@ -68,6 +73,11 @@ export function planCollectionImport(
   now: Date = new Date()
 ): CollectionPlan {
   const items = itemsOf(raw);
+  // A collection may set gap settings for all its problems; an item's own settings win
+  const sharedSettings =
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? ((raw as Record<string, unknown>).gapSettings as Partial<GapSettings> | undefined)
+      : undefined;
   const plan: CollectionPlan = { toAdd: [], skipped: [], invalid: [], groups: [] };
   if (items.length === 0) {
     plan.invalid.push({ index: -1, reason: 'The collection has no problems in it.' });
@@ -122,7 +132,7 @@ export function planCollectionImport(
         segments: [],
         answerKey: {},
         userAnswers: {},
-        gapSettings: defaultGapSettings,
+        gapSettings: deepMergeGapSettings((item.gapSettings as Partial<GapSettings> | undefined) ?? sharedSettings),
         createdAt: iso,
         updatedAt: iso,
       };

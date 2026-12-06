@@ -96,7 +96,8 @@ function normalizeAnswerKey(
   return out;
 }
 
-function deepMergeGapSettings(partial: Partial<GapSettings> | undefined): GapSettings {
+/** Fill in a partial GapSettings from the defaults (nested groups merged too). */
+export function deepMergeGapSettings(partial: Partial<GapSettings> | undefined): GapSettings {
   if (!partial || typeof partial !== 'object') return defaultGapSettings;
   return {
     ...defaultGapSettings,

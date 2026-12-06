@@ -1,0 +1,558 @@
+{
+  "title": "LeetCode 75",
+  "about": "The 75 problems of the LeetCode 75 study plan, in its order. Solutions are original JavaScript written for practice; descriptions are short summaries. Open each link for the full problem.",
+  "gapSettings": {
+    "difficulty": "custom",
+    "countMode": "range",
+    "minCount": 4,
+    "maxCount": 8,
+    "nodeTypes": {
+      "properties": true,
+      "functions": true,
+      "operators": true,
+      "literals": {
+        "strings": false,
+        "numbers": true,
+        "booleans": true,
+        "nullUndefined": false
+      },
+      "variables": true,
+      "keywords": true,
+      "objectKeys": false,
+      "arrayElements": false
+    },
+    "exclusions": {
+      "commonNames": false,
+      "builtIns": false,
+      "singleLetterVars": true,
+      "customList": []
+    }
+  },
+  "problems": [
+    {
+      "title": "Merge Strings Alternately",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/merge-strings-alternately/",
+      "description": "Array / String. Interleave the letters of two strings, then append whatever is left of the longer one.",
+      "code": "function mergeAlternately(word1, word2) {\n  let result = '';\n  const length = Math.max(word1.length, word2.length);\n  for (let i = 0; i < length; i++) {\n    if (i < word1.length) result += word1[i];\n    if (i < word2.length) result += word2[i];\n  }\n  return result;\n}"
+    },
+    {
+      "title": "Greatest Common Divisor of Strings",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/greatest-common-divisor-of-strings/",
+      "description": "Array / String. Find the longest string that builds both inputs by repetition.",
+      "code": "function gcdOfStrings(str1, str2) {\n  if (str1 + str2 !== str2 + str1) return '';\n  const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));\n  return str1.slice(0, gcd(str1.length, str2.length));\n}"
+    },
+    {
+      "title": "Kids With the Greatest Number of Candies",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/",
+      "description": "Array / String. For each kid, check whether all the extra candies would give them the most.",
+      "code": "function kidsWithCandies(candies, extraCandies) {\n  const most = Math.max(...candies);\n  return candies.map((count) => count + extraCandies >= most);\n}"
+    },
+    {
+      "title": "Can Place Flowers",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/can-place-flowers/",
+      "description": "Array / String. Decide whether n flowers fit in a flowerbed where no two flowers may be neighbours.",
+      "code": "function canPlaceFlowers(flowerbed, n) {\n  for (let i = 0; i < flowerbed.length && n > 0; i++) {\n    const leftEmpty = i === 0 || flowerbed[i - 1] === 0;\n    const rightEmpty = i === flowerbed.length - 1 || flowerbed[i + 1] === 0;\n    if (flowerbed[i] === 0 && leftEmpty && rightEmpty) {\n      flowerbed[i] = 1;\n      n--;\n    }\n  }\n  return n <= 0;\n}"
+    },
+    {
+      "title": "Reverse Vowels of a String",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/reverse-vowels-of-a-string/",
+      "description": "Array / String. Reverse only the vowels, leaving every other character in place.",
+      "code": "function reverseVowels(s) {\n  const chars = s.split('');\n  const vowels = new Set('aeiouAEIOU');\n  let left = 0;\n  let right = chars.length - 1;\n  while (left < right) {\n    if (!vowels.has(chars[left])) left++;\n    else if (!vowels.has(chars[right])) right--;\n    else {\n      [chars[left], chars[right]] = [chars[right], chars[left]];\n      left++;\n      right--;\n    }\n  }\n  return chars.join('');\n}"
+    },
+    {
+      "title": "Reverse Words in a String",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/reverse-words-in-a-string/",
+      "description": "Array / String. Reverse the order of words, collapsing extra spaces.",
+      "code": "function reverseWords(s) {\n  return s.trim().split(/\\s+/).reverse().join(' ');\n}"
+    },
+    {
+      "title": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/product-of-array-except-self/",
+      "description": "Array / String. For each index, multiply every other element without using division.",
+      "code": "function productExceptSelf(nums) {\n  const result = new Array(nums.length).fill(1);\n  let prefix = 1;\n  for (let i = 0; i < nums.length; i++) {\n    result[i] = prefix;\n    prefix *= nums[i];\n  }\n  let suffix = 1;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    result[i] *= suffix;\n    suffix *= nums[i];\n  }\n  return result;\n}"
+    },
+    {
+      "title": "Increasing Triplet Subsequence",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/increasing-triplet-subsequence/",
+      "description": "Array / String. Check for three increasing values at increasing indexes in one pass.",
+      "code": "function increasingTriplet(nums) {\n  let first = Infinity;\n  let second = Infinity;\n  for (const num of nums) {\n    if (num <= first) first = num;\n    else if (num <= second) second = num;\n    else return true;\n  }\n  return false;\n}"
+    },
+    {
+      "title": "String Compression",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/string-compression/",
+      "description": "Array / String. Compress runs of repeated characters in place and return the new length.",
+      "code": "function compress(chars) {\n  let write = 0;\n  let read = 0;\n  while (read < chars.length) {\n    const char = chars[read];\n    let count = 0;\n    while (read < chars.length && chars[read] === char) {\n      read++;\n      count++;\n    }\n    chars[write++] = char;\n    if (count > 1) {\n      for (const digit of String(count)) chars[write++] = digit;\n    }\n  }\n  return write;\n}"
+    },
+    {
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/move-zeroes/",
+      "description": "Two pointers. Move all zeroes to the end in place, keeping the order of the other numbers.",
+      "code": "function moveZeroes(nums) {\n  let insertAt = 0;\n  for (const num of nums) {\n    if (num !== 0) {\n      nums[insertAt] = num;\n      insertAt++;\n    }\n  }\n  while (insertAt < nums.length) {\n    nums[insertAt] = 0;\n    insertAt++;\n  }\n}"
+    },
+    {
+      "title": "Is Subsequence",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/is-subsequence/",
+      "description": "Two pointers. Check whether one string appears inside another in order, not necessarily together.",
+      "code": "function isSubsequence(s, t) {\n  let i = 0;\n  for (let j = 0; j < t.length && i < s.length; j++) {\n    if (s[i] === t[j]) i++;\n  }\n  return i === s.length;\n}"
+    },
+    {
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/container-with-most-water/",
+      "description": "Two pointers. Pick two lines that hold the most water between them.",
+      "code": "function maxArea(height) {\n  let left = 0;\n  let right = height.length - 1;\n  let best = 0;\n  while (left < right) {\n    const area = Math.min(height[left], height[right]) * (right - left);\n    best = Math.max(best, area);\n    if (height[left] < height[right]) left++;\n    else right--;\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Max Number of K-Sum Pairs",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/max-number-of-k-sum-pairs/",
+      "description": "Two pointers. Count how many disjoint pairs add up to k.",
+      "code": "function maxOperations(nums, k) {\n  const counts = new Map();\n  let operations = 0;\n  for (const num of nums) {\n    const need = k - num;\n    if (counts.get(need) > 0) {\n      counts.set(need, counts.get(need) - 1);\n      operations++;\n    } else {\n      counts.set(num, (counts.get(num) ?? 0) + 1);\n    }\n  }\n  return operations;\n}"
+    },
+    {
+      "title": "Maximum Average Subarray I",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/maximum-average-subarray-i/",
+      "description": "Sliding window. Find the largest average of any k consecutive numbers.",
+      "code": "function findMaxAverage(nums, k) {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best / k;\n}"
+    },
+    {
+      "title": "Maximum Number of Vowels in a Substring of Given Length",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
+      "description": "Sliding window. Find the most vowels in any window of length k.",
+      "code": "function maxVowels(s, k) {\n  const isVowel = (c) => 'aeiou'.includes(c);\n  let count = 0;\n  for (let i = 0; i < k; i++) if (isVowel(s[i])) count++;\n  let best = count;\n  for (let i = k; i < s.length; i++) {\n    if (isVowel(s[i])) count++;\n    if (isVowel(s[i - k])) count--;\n    best = Math.max(best, count);\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Max Consecutive Ones III",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+      "description": "Sliding window. Longest run of ones if you may flip at most k zeroes.",
+      "code": "function longestOnes(nums, k) {\n  let left = 0;\n  let zeros = 0;\n  let best = 0;\n  for (let right = 0; right < nums.length; right++) {\n    if (nums[right] === 0) zeros++;\n    while (zeros > k) {\n      if (nums[left] === 0) zeros--;\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Longest Subarray of 1's After Deleting One Element",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/",
+      "description": "Sliding window. Delete exactly one element and return the longest run of ones left.",
+      "code": "function longestSubarray(nums) {\n  let left = 0;\n  let zeros = 0;\n  let best = 0;\n  for (let right = 0; right < nums.length; right++) {\n    if (nums[right] === 0) zeros++;\n    while (zeros > 1) {\n      if (nums[left] === 0) zeros--;\n      left++;\n    }\n    best = Math.max(best, right - left);\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Find the Highest Altitude",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/find-the-highest-altitude/",
+      "description": "Prefix sum. Walk the altitude gains from zero and report the highest point reached.",
+      "code": "function largestAltitude(gain) {\n  let altitude = 0;\n  let highest = 0;\n  for (const step of gain) {\n    altitude += step;\n    highest = Math.max(highest, altitude);\n  }\n  return highest;\n}"
+    },
+    {
+      "title": "Find Pivot Index",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/find-pivot-index/",
+      "description": "Prefix sum. Find the leftmost index where the sums on both sides are equal.",
+      "code": "function pivotIndex(nums) {\n  const total = nums.reduce((sum, n) => sum + n, 0);\n  let leftSum = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (leftSum === total - leftSum - nums[i]) return i;\n    leftSum += nums[i];\n  }\n  return -1;\n}"
+    },
+    {
+      "title": "Find the Difference of Two Arrays",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/find-the-difference-of-two-arrays/",
+      "description": "Hash map / set. List the distinct values that appear in only one of the two arrays.",
+      "code": "function findDifference(nums1, nums2) {\n  const a = new Set(nums1);\n  const b = new Set(nums2);\n  return [[...a].filter((n) => !b.has(n)), [...b].filter((n) => !a.has(n))];\n}"
+    },
+    {
+      "title": "Unique Number of Occurrences",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/unique-number-of-occurrences/",
+      "description": "Hash map / set. Check that every value occurs a different number of times.",
+      "code": "function uniqueOccurrences(arr) {\n  const counts = new Map();\n  for (const n of arr) counts.set(n, (counts.get(n) ?? 0) + 1);\n  return new Set(counts.values()).size === counts.size;\n}"
+    },
+    {
+      "title": "Determine if Two Strings Are Close",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/determine-if-two-strings-are-close/",
+      "description": "Hash map / set. Two strings are close if swaps and letter relabelling turn one into the other.",
+      "code": "function closeStrings(word1, word2) {\n  if (word1.length !== word2.length) return false;\n  const count = (word) => {\n    const map = new Map();\n    for (const c of word) map.set(c, (map.get(c) ?? 0) + 1);\n    return map;\n  };\n  const a = count(word1);\n  const b = count(word2);\n  const sameLetters = [...a.keys()].every((c) => b.has(c)) && a.size === b.size;\n  const sorted = (map) => [...map.values()].sort((x, y) => x - y).join(',');\n  return sameLetters && sorted(a) === sorted(b);\n}"
+    },
+    {
+      "title": "Equal Row and Column Pairs",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/equal-row-and-column-pairs/",
+      "description": "Hash map / set. Count row and column pairs that hold the same values in the same order.",
+      "code": "function equalPairs(grid) {\n  const rows = new Map();\n  for (const row of grid) {\n    const key = row.join(',');\n    rows.set(key, (rows.get(key) ?? 0) + 1);\n  }\n  let pairs = 0;\n  for (let c = 0; c < grid.length; c++) {\n    const key = grid.map((row) => row[c]).join(',');\n    pairs += rows.get(key) ?? 0;\n  }\n  return pairs;\n}"
+    },
+    {
+      "title": "Removing Stars From a String",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/removing-stars-from-a-string/",
+      "description": "Stack. Each star deletes itself and the closest character to its left.",
+      "code": "function removeStars(s) {\n  const stack = [];\n  for (const c of s) {\n    if (c === '*') stack.pop();\n    else stack.push(c);\n  }\n  return stack.join('');\n}"
+    },
+    {
+      "title": "Asteroid Collision",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/asteroid-collision/",
+      "description": "Stack. Simulate asteroids moving left and right; the smaller one explodes on impact.",
+      "code": "function asteroidCollision(asteroids) {\n  const stack = [];\n  for (const asteroid of asteroids) {\n    let alive = true;\n    while (alive && asteroid < 0 && stack.length && stack[stack.length - 1] > 0) {\n      const top = stack[stack.length - 1];\n      if (top < -asteroid) stack.pop();\n      else {\n        if (top === -asteroid) stack.pop();\n        alive = false;\n      }\n    }\n    if (alive) stack.push(asteroid);\n  }\n  return stack;\n}"
+    },
+    {
+      "title": "Decode String",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/decode-string/",
+      "description": "Stack. Expand patterns like 3[a2[c]] into the repeated string.",
+      "code": "function decodeString(s) {\n  const counts = [];\n  const parts = [];\n  let current = '';\n  let number = 0;\n  for (const c of s) {\n    if (c >= '0' && c <= '9') {\n      number = number * 10 + Number(c);\n    } else if (c === '[') {\n      counts.push(number);\n      parts.push(current);\n      number = 0;\n      current = '';\n    } else if (c === ']') {\n      current = parts.pop() + current.repeat(counts.pop());\n    } else {\n      current += c;\n    }\n  }\n  return current;\n}"
+    },
+    {
+      "title": "Number of Recent Calls",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/number-of-recent-calls/",
+      "description": "Queue. Count the pings that happened in the last 3000 milliseconds.",
+      "code": "class RecentCounter {\n  constructor() {\n    this.queue = [];\n    this.head = 0;\n  }\n\n  ping(t) {\n    this.queue.push(t);\n    while (this.queue[this.head] < t - 3000) this.head++;\n    return this.queue.length - this.head;\n  }\n}"
+    },
+    {
+      "title": "Dota2 Senate",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/dota2-senate/",
+      "description": "Queue. Senators ban each other in turn; predict which party wins.",
+      "code": "function predictPartyVictory(senate) {\n  const n = senate.length;\n  const radiant = [];\n  const dire = [];\n  for (let i = 0; i < n; i++) {\n    if (senate[i] === 'R') radiant.push(i);\n    else dire.push(i);\n  }\n  while (radiant.length && dire.length) {\n    const r = radiant.shift();\n    const d = dire.shift();\n    if (r < d) radiant.push(r + n);\n    else dire.push(d + n);\n  }\n  return radiant.length ? 'Radiant' : 'Dire';\n}"
+    },
+    {
+      "title": "Delete the Middle Node of a Linked List",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/",
+      "description": "Linked list. Remove the middle node using a slow and a fast pointer.",
+      "code": "function deleteMiddle(head) {\n  if (!head.next) return null;\n  let slow = head;\n  let fast = head.next.next;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n  }\n  slow.next = slow.next.next;\n  return head;\n}"
+    },
+    {
+      "title": "Odd Even Linked List",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/odd-even-linked-list/",
+      "description": "Linked list. Group nodes at odd positions before nodes at even positions.",
+      "code": "function oddEvenList(head) {\n  if (!head) return head;\n  let odd = head;\n  let even = head.next;\n  const evenHead = even;\n  while (even && even.next) {\n    odd.next = even.next;\n    odd = odd.next;\n    even.next = odd.next;\n    even = even.next;\n  }\n  odd.next = evenHead;\n  return head;\n}"
+    },
+    {
+      "title": "Reverse Linked List",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/reverse-linked-list/",
+      "description": "Linked list. Reverse the list by turning each pointer around.",
+      "code": "function reverseList(head) {\n  let previous = null;\n  let current = head;\n  while (current) {\n    const next = current.next;\n    current.next = previous;\n    previous = current;\n    current = next;\n  }\n  return previous;\n}"
+    },
+    {
+      "title": "Maximum Twin Sum of a Linked List",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/",
+      "description": "Linked list. Pair each node with its mirror from the end and return the biggest pair sum.",
+      "code": "function pairSum(head) {\n  const values = [];\n  for (let node = head; node; node = node.next) values.push(node.val);\n  let best = 0;\n  for (let i = 0, j = values.length - 1; i < j; i++, j--) {\n    best = Math.max(best, values[i] + values[j]);\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+      "description": "Binary tree, DFS. Count the nodes on the longest path from the root to a leaf.",
+      "code": "function maxDepth(root) {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}"
+    },
+    {
+      "title": "Leaf-Similar Trees",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/leaf-similar-trees/",
+      "description": "Binary tree, DFS. Two trees are leaf-similar if their leaves, read left to right, match.",
+      "code": "function leafSimilar(root1, root2) {\n  const leaves = (node, out = []) => {\n    if (!node) return out;\n    if (!node.left && !node.right) out.push(node.val);\n    leaves(node.left, out);\n    leaves(node.right, out);\n    return out;\n  };\n  return leaves(root1).join(',') === leaves(root2).join(',');\n}"
+    },
+    {
+      "title": "Count Good Nodes in Binary Tree",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/count-good-nodes-in-binary-tree/",
+      "description": "Binary tree, DFS. A node is good if nothing on the path from the root to it is larger.",
+      "code": "function goodNodes(root) {\n  const visit = (node, maxSoFar) => {\n    if (!node) return 0;\n    const good = node.val >= maxSoFar ? 1 : 0;\n    const nextMax = Math.max(maxSoFar, node.val);\n    return good + visit(node.left, nextMax) + visit(node.right, nextMax);\n  };\n  return visit(root, -Infinity);\n}"
+    },
+    {
+      "title": "Path Sum III",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/path-sum-iii/",
+      "description": "Binary tree, DFS. Count downward paths whose values add up to a target, using prefix sums.",
+      "code": "function pathSum(root, targetSum) {\n  const seen = new Map([[0, 1]]);\n  const visit = (node, sum) => {\n    if (!node) return 0;\n    sum += node.val;\n    let count = seen.get(sum - targetSum) ?? 0;\n    seen.set(sum, (seen.get(sum) ?? 0) + 1);\n    count += visit(node.left, sum) + visit(node.right, sum);\n    seen.set(sum, seen.get(sum) - 1);\n    return count;\n  };\n  return visit(root, 0);\n}"
+    },
+    {
+      "title": "Longest ZigZag Path in a Binary Tree",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/",
+      "description": "Binary tree, DFS. Find the longest path that alternates between left and right children.",
+      "code": "function longestZigZag(root) {\n  let best = 0;\n  const visit = (node, goLeft, length) => {\n    if (!node) return;\n    best = Math.max(best, length);\n    if (goLeft) {\n      visit(node.left, false, length + 1);\n      visit(node.right, true, 1);\n    } else {\n      visit(node.right, true, length + 1);\n      visit(node.left, false, 1);\n    }\n  };\n  visit(root, true, 0);\n  visit(root, false, 0);\n  return best;\n}"
+    },
+    {
+      "title": "Lowest Common Ancestor of a Binary Tree",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+      "description": "Binary tree, DFS. Find the deepest node that has both p and q below it.",
+      "code": "function lowestCommonAncestor(root, p, q) {\n  if (!root || root === p || root === q) return root;\n  const left = lowestCommonAncestor(root.left, p, q);\n  const right = lowestCommonAncestor(root.right, p, q);\n  if (left && right) return root;\n  return left ?? right;\n}"
+    },
+    {
+      "title": "Binary Tree Right Side View",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+      "description": "Binary tree, BFS. Return the last node you would see on each level from the right.",
+      "code": "function rightSideView(root) {\n  const view = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    view.push(level[level.length - 1].val);\n    const next = [];\n    for (const node of level) {\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    level = next;\n  }\n  return view;\n}"
+    },
+    {
+      "title": "Maximum Level Sum of a Binary Tree",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/",
+      "description": "Binary tree, BFS. Return the smallest level number with the largest sum of values.",
+      "code": "function maxLevelSum(root) {\n  let bestLevel = 1;\n  let bestSum = -Infinity;\n  let level = [root];\n  for (let depth = 1; level.length; depth++) {\n    const sum = level.reduce((total, node) => total + node.val, 0);\n    if (sum > bestSum) {\n      bestSum = sum;\n      bestLevel = depth;\n    }\n    level = level.flatMap((node) => [node.left, node.right].filter(Boolean));\n  }\n  return bestLevel;\n}"
+    },
+    {
+      "title": "Search in a Binary Search Tree",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/search-in-a-binary-search-tree/",
+      "description": "Binary search tree. Walk left or right by comparing with each node until the value is found.",
+      "code": "function searchBST(root, val) {\n  let node = root;\n  while (node && node.val !== val) {\n    node = val < node.val ? node.left : node.right;\n  }\n  return node;\n}"
+    },
+    {
+      "title": "Delete Node in a BST",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/delete-node-in-a-bst/",
+      "description": "Binary search tree. Remove a key and keep the tree a valid binary search tree.",
+      "code": "function deleteNode(root, key) {\n  if (!root) return null;\n  if (key < root.val) {\n    root.left = deleteNode(root.left, key);\n  } else if (key > root.val) {\n    root.right = deleteNode(root.right, key);\n  } else {\n    if (!root.left) return root.right;\n    if (!root.right) return root.left;\n    let successor = root.right;\n    while (successor.left) successor = successor.left;\n    root.val = successor.val;\n    root.right = deleteNode(root.right, successor.val);\n  }\n  return root;\n}"
+    },
+    {
+      "title": "Keys and Rooms",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/keys-and-rooms/",
+      "description": "Graphs, DFS. Starting in room 0, check whether the keys you find open every room.",
+      "code": "function canVisitAllRooms(rooms) {\n  const visited = new Set([0]);\n  const stack = [0];\n  while (stack.length) {\n    for (const key of rooms[stack.pop()]) {\n      if (!visited.has(key)) {\n        visited.add(key);\n        stack.push(key);\n      }\n    }\n  }\n  return visited.size === rooms.length;\n}"
+    },
+    {
+      "title": "Number of Provinces",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/number-of-provinces/",
+      "description": "Graphs, DFS. Count groups of cities connected directly or through other cities.",
+      "code": "function findCircleNum(isConnected) {\n  const n = isConnected.length;\n  const visited = new Array(n).fill(false);\n  const visit = (city) => {\n    visited[city] = true;\n    for (let other = 0; other < n; other++) {\n      if (isConnected[city][other] === 1 && !visited[other]) visit(other);\n    }\n  };\n  let provinces = 0;\n  for (let city = 0; city < n; city++) {\n    if (!visited[city]) {\n      visit(city);\n      provinces++;\n    }\n  }\n  return provinces;\n}"
+    },
+    {
+      "title": "Reorder Routes to Make All Paths Lead to the City Zero",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/",
+      "description": "Graphs, DFS. Count the one-way roads that must be flipped so every city can reach city 0.",
+      "code": "function minReorder(n, connections) {\n  const graph = Array.from({ length: n }, () => []);\n  for (const [from, to] of connections) {\n    graph[from].push([to, 1]);\n    graph[to].push([from, 0]);\n  }\n  const visited = new Set([0]);\n  const stack = [0];\n  let changes = 0;\n  while (stack.length) {\n    const city = stack.pop();\n    for (const [next, needsFlip] of graph[city]) {\n      if (!visited.has(next)) {\n        visited.add(next);\n        changes += needsFlip;\n        stack.push(next);\n      }\n    }\n  }\n  return changes;\n}"
+    },
+    {
+      "title": "Evaluate Division",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/evaluate-division/",
+      "description": "Graphs, DFS. Answer ratio queries by walking a graph of known divisions.",
+      "code": "function calcEquation(equations, values, queries) {\n  const graph = new Map();\n  const link = (a, b, ratio) => {\n    if (!graph.has(a)) graph.set(a, []);\n    graph.get(a).push([b, ratio]);\n  };\n  equations.forEach(([a, b], i) => {\n    link(a, b, values[i]);\n    link(b, a, 1 / values[i]);\n  });\n  const solve = (from, to, seen) => {\n    if (!graph.has(from)) return -1;\n    if (from === to) return 1;\n    seen.add(from);\n    for (const [next, ratio] of graph.get(from)) {\n      if (seen.has(next)) continue;\n      const rest = solve(next, to, seen);\n      if (rest !== -1) return ratio * rest;\n    }\n    return -1;\n  };\n  return queries.map(([a, b]) => solve(a, b, new Set()));\n}"
+    },
+    {
+      "title": "Nearest Exit from Entrance in Maze",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/",
+      "description": "Graphs, BFS. Find the fewest steps from the entrance to any open cell on the border.",
+      "code": "function nearestExit(maze, entrance) {\n  const rows = maze.length;\n  const cols = maze[0].length;\n  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n  const queue = [[entrance[0], entrance[1], 0]];\n  maze[entrance[0]][entrance[1]] = '+';\n  for (let head = 0; head < queue.length; head++) {\n    const [r, c, steps] = queue[head];\n    for (const [dr, dc] of directions) {\n      const nr = r + dr;\n      const nc = c + dc;\n      if (nr < 0 || nc < 0 || nr >= rows || nc >= cols || maze[nr][nc] === '+') continue;\n      if (nr === 0 || nc === 0 || nr === rows - 1 || nc === cols - 1) return steps + 1;\n      maze[nr][nc] = '+';\n      queue.push([nr, nc, steps + 1]);\n    }\n  }\n  return -1;\n}"
+    },
+    {
+      "title": "Rotting Oranges",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/rotting-oranges/",
+      "description": "Graphs, BFS. Spread rot minute by minute and report when every orange has rotted.",
+      "code": "function orangesRotting(grid) {\n  let queue = [];\n  let fresh = 0;\n  grid.forEach((row, r) =>\n    row.forEach((cell, c) => {\n      if (cell === 2) queue.push([r, c]);\n      if (cell === 1) fresh++;\n    })\n  );\n  let minutes = 0;\n  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n  while (queue.length && fresh > 0) {\n    const next = [];\n    for (const [r, c] of queue) {\n      for (const [dr, dc] of directions) {\n        if (grid[r + dr]?.[c + dc] === 1) {\n          grid[r + dr][c + dc] = 2;\n          fresh--;\n          next.push([r + dr, c + dc]);\n        }\n      }\n    }\n    queue = next;\n    minutes++;\n  }\n  return fresh === 0 ? minutes : -1;\n}"
+    },
+    {
+      "title": "Kth Largest Element in an Array",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+      "description": "Heap / priority queue. Keep a min-heap of the k largest values seen so far.",
+      "code": "class MinHeap {\n  constructor(compare = (a, b) => a - b) {\n    this.items = [];\n    this.compare = compare;\n  }\n\n  get size() {\n    return this.items.length;\n  }\n\n  peek() {\n    return this.items[0];\n  }\n\n  push(value) {\n    const items = this.items;\n    items.push(value);\n    let i = items.length - 1;\n    while (i > 0) {\n      const parent = (i - 1) >> 1;\n      if (this.compare(items[i], items[parent]) >= 0) break;\n      [items[i], items[parent]] = [items[parent], items[i]];\n      i = parent;\n    }\n  }\n\n  pop() {\n    const items = this.items;\n    const top = items[0];\n    const last = items.pop();\n    if (items.length) {\n      items[0] = last;\n      let i = 0;\n      for (;;) {\n        const left = 2 * i + 1;\n        const right = left + 1;\n        let smallest = i;\n        if (left < items.length && this.compare(items[left], items[smallest]) < 0) smallest = left;\n        if (right < items.length && this.compare(items[right], items[smallest]) < 0) smallest = right;\n        if (smallest === i) break;\n        [items[i], items[smallest]] = [items[smallest], items[i]];\n        i = smallest;\n      }\n    }\n    return top;\n  }\n}\n\nfunction findKthLargest(nums, k) {\n  const heap = new MinHeap();\n  for (const num of nums) {\n    heap.push(num);\n    if (heap.size > k) heap.pop();\n  }\n  return heap.peek();\n}"
+    },
+    {
+      "title": "Smallest Number in Infinite Set",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/smallest-number-in-infinite-set/",
+      "description": "Heap / priority queue. Pop the smallest positive integer, and allow numbers to be added back.",
+      "code": "class SmallestInfiniteSet {\n  constructor() {\n    this.next = 1;\n    this.returned = new Set();\n  }\n\n  popSmallest() {\n    if (this.returned.size) {\n      const smallest = Math.min(...this.returned);\n      this.returned.delete(smallest);\n      return smallest;\n    }\n    return this.next++;\n  }\n\n  addBack(num) {\n    if (num < this.next) this.returned.add(num);\n  }\n}"
+    },
+    {
+      "title": "Maximum Subsequence Score",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/maximum-subsequence-score/",
+      "description": "Heap / priority queue. Pick k indexes to maximise (sum of nums1) times (smallest nums2).",
+      "code": "class MinHeap {\n  constructor(compare = (a, b) => a - b) {\n    this.items = [];\n    this.compare = compare;\n  }\n\n  get size() {\n    return this.items.length;\n  }\n\n  peek() {\n    return this.items[0];\n  }\n\n  push(value) {\n    const items = this.items;\n    items.push(value);\n    let i = items.length - 1;\n    while (i > 0) {\n      const parent = (i - 1) >> 1;\n      if (this.compare(items[i], items[parent]) >= 0) break;\n      [items[i], items[parent]] = [items[parent], items[i]];\n      i = parent;\n    }\n  }\n\n  pop() {\n    const items = this.items;\n    const top = items[0];\n    const last = items.pop();\n    if (items.length) {\n      items[0] = last;\n      let i = 0;\n      for (;;) {\n        const left = 2 * i + 1;\n        const right = left + 1;\n        let smallest = i;\n        if (left < items.length && this.compare(items[left], items[smallest]) < 0) smallest = left;\n        if (right < items.length && this.compare(items[right], items[smallest]) < 0) smallest = right;\n        if (smallest === i) break;\n        [items[i], items[smallest]] = [items[smallest], items[i]];\n        i = smallest;\n      }\n    }\n    return top;\n  }\n}\n\nfunction maxScore(nums1, nums2, k) {\n  const pairs = nums1.map((n, i) => [nums2[i], n]).sort((a, b) => b[0] - a[0]);\n  const heap = new MinHeap();\n  let sum = 0;\n  let best = 0;\n  for (const [multiplier, value] of pairs) {\n    heap.push(value);\n    sum += value;\n    if (heap.size > k) sum -= heap.pop();\n    if (heap.size === k) best = Math.max(best, sum * multiplier);\n  }\n  return best;\n}"
+    },
+    {
+      "title": "Total Cost to Hire K Workers",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/total-cost-to-hire-k-workers/",
+      "description": "Heap / priority queue. Hire the cheapest worker from the first or last candidates, k times.",
+      "code": "class MinHeap {\n  constructor(compare = (a, b) => a - b) {\n    this.items = [];\n    this.compare = compare;\n  }\n\n  get size() {\n    return this.items.length;\n  }\n\n  peek() {\n    return this.items[0];\n  }\n\n  push(value) {\n    const items = this.items;\n    items.push(value);\n    let i = items.length - 1;\n    while (i > 0) {\n      const parent = (i - 1) >> 1;\n      if (this.compare(items[i], items[parent]) >= 0) break;\n      [items[i], items[parent]] = [items[parent], items[i]];\n      i = parent;\n    }\n  }\n\n  pop() {\n    const items = this.items;\n    const top = items[0];\n    const last = items.pop();\n    if (items.length) {\n      items[0] = last;\n      let i = 0;\n      for (;;) {\n        const left = 2 * i + 1;\n        const right = left + 1;\n        let smallest = i;\n        if (left < items.length && this.compare(items[left], items[smallest]) < 0) smallest = left;\n        if (right < items.length && this.compare(items[right], items[smallest]) < 0) smallest = right;\n        if (smallest === i) break;\n        [items[i], items[smallest]] = [items[smallest], items[i]];\n        i = smallest;\n      }\n    }\n    return top;\n  }\n}\n\nfunction totalCost(costs, k, candidates) {\n  const byCostThenIndex = (a, b) => a[0] - b[0] || a[1] - b[1];\n  const front = new MinHeap(byCostThenIndex);\n  const back = new MinHeap(byCostThenIndex);\n  let left = 0;\n  let right = costs.length - 1;\n  for (let i = 0; i < candidates && left <= right; i++) front.push([costs[left], left++]);\n  for (let i = 0; i < candidates && left <= right; i++) back.push([costs[right], right--]);\n  let total = 0;\n  for (let hired = 0; hired < k; hired++) {\n    const useFront = back.size === 0 || (front.size > 0 && byCostThenIndex(front.peek(), back.peek()) <= 0);\n    if (useFront) {\n      total += front.pop()[0];\n      if (left <= right) front.push([costs[left], left++]);\n    } else {\n      total += back.pop()[0];\n      if (left <= right) back.push([costs[right], right--]);\n    }\n  }\n  return total;\n}"
+    },
+    {
+      "title": "Guess Number Higher or Lower",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/guess-number-higher-or-lower/",
+      "description": "Binary search. Use the guess() hint to halve the range until you hit the number.",
+      "code": "function guessNumber(n) {\n  let low = 1;\n  let high = n;\n  while (low <= high) {\n    const mid = low + Math.floor((high - low) / 2);\n    const result = guess(mid);\n    if (result === 0) return mid;\n    if (result < 0) high = mid - 1;\n    else low = mid + 1;\n  }\n  return -1;\n}"
+    },
+    {
+      "title": "Successful Pairs of Spells and Potions",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/successful-pairs-of-spells-and-potions/",
+      "description": "Binary search. For each spell, binary search how many potions reach the success threshold.",
+      "code": "function successfulPairs(spells, potions, success) {\n  potions.sort((a, b) => a - b);\n  return spells.map((spell) => {\n    let low = 0;\n    let high = potions.length;\n    while (low < high) {\n      const mid = (low + high) >> 1;\n      if (spell * potions[mid] >= success) high = mid;\n      else low = mid + 1;\n    }\n    return potions.length - low;\n  });\n}"
+    },
+    {
+      "title": "Find Peak Element",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/find-peak-element/",
+      "description": "Binary search. Find any element larger than its neighbours by always climbing uphill.",
+      "code": "function findPeakElement(nums) {\n  let low = 0;\n  let high = nums.length - 1;\n  while (low < high) {\n    const mid = (low + high) >> 1;\n    if (nums[mid] > nums[mid + 1]) high = mid;\n    else low = mid + 1;\n  }\n  return low;\n}"
+    },
+    {
+      "title": "Koko Eating Bananas",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/koko-eating-bananas/",
+      "description": "Binary search. Binary search the slowest eating speed that finishes within h hours.",
+      "code": "function minEatingSpeed(piles, h) {\n  let low = 1;\n  let high = Math.max(...piles);\n  while (low < high) {\n    const speed = (low + high) >> 1;\n    const hours = piles.reduce((total, pile) => total + Math.ceil(pile / speed), 0);\n    if (hours <= h) high = speed;\n    else low = speed + 1;\n  }\n  return low;\n}"
+    },
+    {
+      "title": "Letter Combinations of a Phone Number",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+      "description": "Backtracking. List every word the digits could spell on a phone keypad.",
+      "code": "function letterCombinations(digits) {\n  if (!digits) return [];\n  const keys = ['', '', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz'];\n  const result = [];\n  const build = (index, prefix) => {\n    if (index === digits.length) {\n      result.push(prefix);\n      return;\n    }\n    for (const letter of keys[Number(digits[index])]) {\n      build(index + 1, prefix + letter);\n    }\n  };\n  build(0, '');\n  return result;\n}"
+    },
+    {
+      "title": "Combination Sum III",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/combination-sum-iii/",
+      "description": "Backtracking. Find every set of k different digits from 1 to 9 that adds up to n.",
+      "code": "function combinationSum3(k, n) {\n  const result = [];\n  const choose = (start, remaining, picked) => {\n    if (picked.length === k) {\n      if (remaining === 0) result.push([...picked]);\n      return;\n    }\n    for (let digit = start; digit <= 9 && digit <= remaining; digit++) {\n      picked.push(digit);\n      choose(digit + 1, remaining - digit, picked);\n      picked.pop();\n    }\n  };\n  choose(1, n, []);\n  return result;\n}"
+    },
+    {
+      "title": "N-th Tribonacci Number",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/n-th-tribonacci-number/",
+      "description": "Dynamic programming, 1D. Each number is the sum of the three before it.",
+      "code": "function tribonacci(n) {\n  if (n === 0) return 0;\n  let [a, b, c] = [0, 1, 1];\n  for (let i = 3; i <= n; i++) {\n    [a, b, c] = [b, c, a + b + c];\n  }\n  return c;\n}"
+    },
+    {
+      "title": "Min Cost Climbing Stairs",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+      "description": "Dynamic programming, 1D. Climb one or two steps at a time, paying for each step you land on.",
+      "code": "function minCostClimbingStairs(cost) {\n  let twoBack = 0;\n  let oneBack = 0;\n  for (let i = 2; i <= cost.length; i++) {\n    const current = Math.min(oneBack + cost[i - 1], twoBack + cost[i - 2]);\n    twoBack = oneBack;\n    oneBack = current;\n  }\n  return oneBack;\n}"
+    },
+    {
+      "title": "House Robber",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/house-robber/",
+      "description": "Dynamic programming, 1D. Take the most money without taking from two neighbouring houses.",
+      "code": "function rob(nums) {\n  let skip = 0;\n  let take = 0;\n  for (const money of nums) {\n    const next = Math.max(take, skip + money);\n    skip = take;\n    take = next;\n  }\n  return take;\n}"
+    },
+    {
+      "title": "Domino and Tromino Tiling",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/domino-and-tromino-tiling/",
+      "description": "Dynamic programming, 1D. Count the ways to tile a 2 x n board, modulo 1e9 + 7.",
+      "code": "function numTilings(n) {\n  const MOD = 1_000_000_007;\n  const ways = [1, 1, 2];\n  for (let i = 3; i <= n; i++) {\n    ways[i] = (2 * ways[i - 1] + ways[i - 3]) % MOD;\n  }\n  return ways[n];\n}"
+    },
+    {
+      "title": "Unique Paths",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/unique-paths/",
+      "description": "Dynamic programming, 2D. Count the paths from the top-left to the bottom-right moving only right or down.",
+      "code": "function uniquePaths(m, n) {\n  const row = new Array(n).fill(1);\n  for (let r = 1; r < m; r++) {\n    for (let c = 1; c < n; c++) {\n      row[c] += row[c - 1];\n    }\n  }\n  return row[n - 1];\n}"
+    },
+    {
+      "title": "Longest Common Subsequence",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/longest-common-subsequence/",
+      "description": "Dynamic programming, 2D. Find the length of the longest sequence both strings share in order.",
+      "code": "function longestCommonSubsequence(text1, text2) {\n  const dp = Array.from({ length: text1.length + 1 }, () => new Array(text2.length + 1).fill(0));\n  for (let i = 1; i <= text1.length; i++) {\n    for (let j = 1; j <= text2.length; j++) {\n      dp[i][j] = text1[i - 1] === text2[j - 1]\n        ? dp[i - 1][j - 1] + 1\n        : Math.max(dp[i - 1][j], dp[i][j - 1]);\n    }\n  }\n  return dp[text1.length][text2.length];\n}"
+    },
+    {
+      "title": "Best Time to Buy and Sell Stock with Transaction Fee",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/",
+      "description": "Dynamic programming, 2D. Track the best profit while holding and while not holding a share.",
+      "code": "function maxProfit(prices, fee) {\n  let cash = 0;\n  let hold = -prices[0];\n  for (let i = 1; i < prices.length; i++) {\n    cash = Math.max(cash, hold + prices[i] - fee);\n    hold = Math.max(hold, cash - prices[i]);\n  }\n  return cash;\n}"
+    },
+    {
+      "title": "Edit Distance",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/edit-distance/",
+      "description": "Dynamic programming, 2D. Fewest inserts, deletes or replacements to turn one word into another.",
+      "code": "function minDistance(word1, word2) {\n  let previous = Array.from({ length: word2.length + 1 }, (_, j) => j);\n  for (let i = 1; i <= word1.length; i++) {\n    const current = [i];\n    for (let j = 1; j <= word2.length; j++) {\n      current[j] = word1[i - 1] === word2[j - 1]\n        ? previous[j - 1]\n        : 1 + Math.min(previous[j - 1], previous[j], current[j - 1]);\n    }\n    previous = current;\n  }\n  return previous[word2.length];\n}"
+    },
+    {
+      "title": "Counting Bits",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/counting-bits/",
+      "description": "Bit manipulation. For every number up to n, count its 1 bits by reusing earlier answers.",
+      "code": "function countBits(n) {\n  const bits = new Array(n + 1).fill(0);\n  for (let i = 1; i <= n; i++) {\n    bits[i] = bits[i >> 1] + (i & 1);\n  }\n  return bits;\n}"
+    },
+    {
+      "title": "Single Number",
+      "difficulty": "Easy",
+      "url": "https://leetcode.com/problems/single-number/",
+      "description": "Bit manipulation. Every value appears twice except one; XOR cancels the pairs.",
+      "code": "function singleNumber(nums) {\n  return nums.reduce((result, num) => result ^ num, 0);\n}"
+    },
+    {
+      "title": "Minimum Flips to Make a OR b Equal to c",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/",
+      "description": "Bit manipulation. Compare bit by bit and count the flips needed.",
+      "code": "function minFlips(a, b, c) {\n  let flips = 0;\n  while (a || b || c) {\n    const bitA = a & 1;\n    const bitB = b & 1;\n    const bitC = c & 1;\n    if (bitC === 1) flips += bitA | bitB ? 0 : 1;\n    else flips += bitA + bitB;\n    a >>= 1;\n    b >>= 1;\n    c >>= 1;\n  }\n  return flips;\n}"
+    },
+    {
+      "title": "Implement Trie (Prefix Tree)",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+      "description": "Trie. Store words letter by letter so lookups and prefix checks are fast.",
+      "code": "class Trie {\n  constructor() {\n    this.root = {};\n  }\n\n  insert(word) {\n    let node = this.root;\n    for (const c of word) node = node[c] ??= {};\n    node.end = true;\n  }\n\n  find(prefix) {\n    let node = this.root;\n    for (const c of prefix) {\n      node = node[c];\n      if (!node) return null;\n    }\n    return node;\n  }\n\n  search(word) {\n    return this.find(word)?.end === true;\n  }\n\n  startsWith(prefix) {\n    return this.find(prefix) !== null;\n  }\n}"
+    },
+    {
+      "title": "Search Suggestions System",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/search-suggestions-system/",
+      "description": "Trie. After each typed letter, suggest up to three products with that prefix.",
+      "code": "function suggestedProducts(products, searchWord) {\n  products.sort();\n  const result = [];\n  let prefix = '';\n  for (const c of searchWord) {\n    prefix += c;\n    result.push(products.filter((p) => p.startsWith(prefix)).slice(0, 3));\n  }\n  return result;\n}"
+    },
+    {
+      "title": "Non-overlapping Intervals",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/non-overlapping-intervals/",
+      "description": "Intervals. Remove the fewest intervals so the rest do not overlap.",
+      "code": "function eraseOverlapIntervals(intervals) {\n  intervals.sort((a, b) => a[1] - b[1]);\n  let removed = 0;\n  let end = -Infinity;\n  for (const [start, finish] of intervals) {\n    if (start >= end) end = finish;\n    else removed++;\n  }\n  return removed;\n}"
+    },
+    {
+      "title": "Minimum Number of Arrows to Burst Balloons",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
+      "description": "Intervals. Shoot as few vertical arrows as possible so every balloon is hit.",
+      "code": "function findMinArrowShots(points) {\n  points.sort((a, b) => a[1] - b[1]);\n  let arrows = 0;\n  let lastShot = -Infinity;\n  for (const [start, end] of points) {\n    if (start > lastShot) {\n      arrows++;\n      lastShot = end;\n    }\n  }\n  return arrows;\n}"
+    },
+    {
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/daily-temperatures/",
+      "description": "Monotonic stack. For each day, count the days until a warmer one.",
+      "code": "function dailyTemperatures(temperatures) {\n  const answer = new Array(temperatures.length).fill(0);\n  const stack = [];\n  temperatures.forEach((temp, day) => {\n    while (stack.length && temperatures[stack[stack.length - 1]] < temp) {\n      const earlier = stack.pop();\n      answer[earlier] = day - earlier;\n    }\n    stack.push(day);\n  });\n  return answer;\n}"
+    },
+    {
+      "title": "Online Stock Span",
+      "difficulty": "Medium",
+      "url": "https://leetcode.com/problems/online-stock-span/",
+      "description": "Monotonic stack. Return how many consecutive days, ending today, had a price at or below today's.",
+      "code": "class StockSpanner {\n  constructor() {\n    this.stack = [];\n  }\n\n  next(price) {\n    let span = 1;\n    while (this.stack.length && this.stack[this.stack.length - 1][0] <= price) {\n      span += this.stack.pop()[1];\n    }\n    this.stack.push([price, span]);\n    return span;\n  }\n}"
+    }
+  ]
+}
