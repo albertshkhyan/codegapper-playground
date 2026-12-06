@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useGapStore } from '../../store/useGapStore';
 
-export type GapState = 'empty' | 'filled' | 'correct' | 'wrong';
+export type GapState = 'empty' | 'filled' | 'correct' | 'close' | 'wrong';
 
 export function useGapStates(): Record<number, GapState> {
   const segments = useGapStore((s) => s.segments);
@@ -16,6 +16,7 @@ export function useGapStates(): Record<number, GapState> {
       if (s.kind !== 'gap') continue;
       const filled = Boolean(userAnswers[s.id]?.trim());
       if (result?.correctGaps.includes(s.id)) states[s.id] = 'correct';
+      else if (result?.closeGaps.includes(s.id)) states[s.id] = 'close';
       else if (result?.incorrectGaps.includes(s.id)) states[s.id] = 'wrong';
       else states[s.id] = filled ? 'filled' : 'empty';
     }

@@ -118,9 +118,11 @@ export const Worksheet: React.FC<WorksheetProps> = ({ idPrefix, containerRef }) 
               const label =
                 state === 'correct'
                   ? `Gap ${segment.id}, correct`
-                  : state === 'wrong'
-                    ? `Gap ${segment.id}, incorrect`
-                    : `Gap ${segment.id}`;
+                  : state === 'close'
+                    ? `Gap ${segment.id}, almost: check the spelling`
+                    : state === 'wrong'
+                      ? `Gap ${segment.id}, incorrect`
+                      : `Gap ${segment.id}`;
 
               return (
                 <span key={`gap-${segment.id}`} className="gap" data-state={state}>

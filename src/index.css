@@ -228,7 +228,20 @@
 .gap[data-state='wrong'] .gap-input:focus {
   text-decoration: none;
 }
+/* Likely typo: underlined like a spelling mark rather than crossed out */
+.gap[data-state='close'] .gap-input {
+  border-bottom-color: rgb(var(--warn));
+  color: rgb(var(--ink));
+  text-decoration: underline wavy rgb(var(--warn));
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.gap[data-state='close'] .gap-input:focus {
+  text-decoration: none;
+}
+.gap[data-state='close'] .gap-num { color: rgb(var(--warn)); }
 .gap[data-state='correct'] .gap-num,
+.gap[data-state='close'] .gap-num,
 .gap[data-state='wrong'] .gap-num {
   font-weight: 600;
 }

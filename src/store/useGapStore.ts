@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { SessionStatus } from '../utils/sessionStorage';
-import { validateAnswers as validateAnswersPure } from '../shared/lib/gapEngine/validateAnswers';
+import { validateAnswers as validateAnswersPure, type ValidationResult } from '../shared/lib/gapEngine/validateAnswers';
 import type { Segment } from '../shared/lib/gapEngine/types';
 import type { GapSettings } from '../shared/lib/gapEngine/settings';
 import { defaultGapSettings } from '../shared/lib/gapEngine/settings';
@@ -30,13 +30,7 @@ interface GapStore {
   setShowAnswers: (show: boolean) => void;
   setSelectedLanguage: (language: string) => void;
   clearGenerateError: () => void;
-  validateAnswers: () => {
-    correctCount: number;
-    totalCount: number;
-    correctGaps: number[];
-    incorrectGaps: number[];
-    hint: string;
-  };
+  validateAnswers: () => ValidationResult;
   reset: () => void;
 }
 
@@ -103,7 +97,7 @@ export const useGapStore = create<GapStore>((set, get) => ({
       userAnswers: {
         ...state.userAnswers,
         // Keep the raw value so users can type spaces (e.g. 'hello world');
-        // validateAnswers trims when comparing.
+        // validateAnswers trims and normalizes when comparing.
         [gapId]: value,
       },
     }));

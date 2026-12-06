@@ -15,6 +15,7 @@ const SEGMENT_STYLES: Record<GapState, string> = {
   empty: 'bg-rule',
   filled: 'bg-ink-soft',
   correct: 'bg-ok',
+  close: 'bg-warn',
   wrong: 'bg-mark',
 };
 
@@ -22,6 +23,7 @@ const STATE_LABEL: Record<GapState, string> = {
   empty: 'empty',
   filled: 'filled in',
   correct: 'correct',
+  close: 'almost, check the spelling',
   wrong: 'incorrect',
 };
 
@@ -69,8 +71,12 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
     detail =
       correctCount === totalCount
         ? 'Generate new gaps to practise again.'
-        : result.incorrectGaps.length > 0
-          ? 'Fix the answers crossed out in red.'
+        : result.incorrectGaps.length > 0 && result.closeGaps.length === result.incorrectGaps.length
+          ? 'Nearly: check the spelling where it’s underlined.'
+          : result.closeGaps.length > 0
+            ? 'Crossed out: wrong. Underlined: check the spelling.'
+            : result.incorrectGaps.length > 0
+              ? 'Fix the answers crossed out in red.'
           : 'Fill in the rest, then check again.';
   } else {
     headline = `${filledCount} of ${totalCount} filled`;
@@ -100,7 +106,7 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
       >
         {gapIds.map((id, index) => {
           const state = states[id] ?? 'empty';
-          const graded = state === 'correct' || state === 'wrong';
+          const graded = state === 'correct' || state === 'close' || state === 'wrong';
           return (
             <li key={`${checkRound}-${id}`} className="flex-1 min-w-[6px] max-w-12">
               <button
