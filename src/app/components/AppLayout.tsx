@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
-import { HelpCircle } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { useGapStore } from '../../store/useGapStore';
 import { Header } from './Header';
@@ -24,35 +23,7 @@ export const AppLayout: React.FC = () => {
   const [toasts, setToasts] = useState<ToastData[]>([]);
   const [isMobile, setIsMobile] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
-  const [hideShortcutsFab, setHideShortcutsFab] = useState(false);
   const { canInstall } = usePWAInstall();
-
-  // Hide "?" FAB when an input is focused or visual viewport is small (keyboard open)
-  useEffect(() => {
-    const vv = window.visualViewport;
-    const VIEWPORT_SHRINK_THRESHOLD = 0.75;
-
-    const updateFabVisibility = () => {
-      const active = document.activeElement;
-      const inputFocused =
-        active &&
-        (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || (active as HTMLElement).isContentEditable);
-      const viewportSmall = vv ? vv.height < window.innerHeight * VIEWPORT_SHRINK_THRESHOLD : false;
-      setHideShortcutsFab(Boolean(inputFocused || viewportSmall));
-    };
-
-    updateFabVisibility();
-    vv?.addEventListener('resize', updateFabVisibility);
-    vv?.addEventListener('scroll', updateFabVisibility);
-    window.addEventListener('focusin', updateFabVisibility);
-    window.addEventListener('focusout', updateFabVisibility);
-    return () => {
-      vv?.removeEventListener('resize', updateFabVisibility);
-      vv?.removeEventListener('scroll', updateFabVisibility);
-      window.removeEventListener('focusin', updateFabVisibility);
-      window.removeEventListener('focusout', updateFabVisibility);
-    };
-  }, []);
 
   // Touch/swipe handling for mobile
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
@@ -81,7 +52,7 @@ export const AppLayout: React.FC = () => {
   }, [setStatus]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
-    const id = `toast_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
     setToasts((prev) => [...prev, { id, message, type }]);
   };
 
@@ -102,7 +73,19 @@ export const AppLayout: React.FC = () => {
   // Keyboard shortcuts handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts if user is typing in input/textarea
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+      const modKey = isMac ? e.metaKey : e.ctrlKey;
+
+      // Cmd/Ctrl shortcuts work everywhere, including while typing in a gap or the editor
+      if (modKey && (e.key === 'Enter' || e.key === 'g' || e.key === 's')) {
+        e.preventDefault();
+        if (e.key === 'Enter') checkAnswersRef.current?.();
+        if (e.key === 'g') generateGapsRef.current?.();
+        if (e.key === 's') saveSessionRef.current?.();
+        return;
+      }
+
+      // Other shortcuts are ignored while the user is typing
       const target = e.target as HTMLElement;
       if (
         target.tagName === 'INPUT' && target.getAttribute('type') === 'text' ||
@@ -120,33 +103,6 @@ export const AppLayout: React.FC = () => {
           return;
         }
         return;
-      }
-
-      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const modKey = isMac ? e.metaKey : e.ctrlKey;
-
-      // Ctrl/Cmd + Enter: Check answers
-      if (modKey && e.key === 'Enter') {
-        e.preventDefault();
-        if (checkAnswersRef.current) {
-          checkAnswersRef.current();
-        }
-      }
-
-      // Ctrl/Cmd + G: Generate gaps
-      if (modKey && e.key === 'g') {
-        e.preventDefault();
-        if (generateGapsRef.current) {
-          generateGapsRef.current();
-        }
-      }
-
-      // Ctrl/Cmd + S: Save session
-      if (modKey && e.key === 's') {
-        e.preventDefault();
-        if (saveSessionRef.current) {
-          saveSessionRef.current();
-        }
       }
 
       // Esc: Close modals
@@ -202,11 +158,12 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-slate-950 relative">
+    <div className="min-h-[100dvh] flex flex-col bg-canvas relative">
       <Header 
         onShowToast={showToast} 
         onSaveSessionRef={(ref) => { saveSessionRef.current = ref; }}
         onCloseModalsRef={(ref) => { closeModalsRef.current = ref; }}
+        onOpenHelp={() => setIsShortcutsModalOpen(true)}
       />
       <OfflineBanner />
       <InstallHintBanner canInstall={canInstall} />
@@ -219,8 +176,9 @@ export const AppLayout: React.FC = () => {
           <div 
             className="flex flex-col md:flex-row gap-2 md:gap-4 mb-4 min-h-0 shrink-0" 
             style={{
-              minHeight: isMobile ? 300 : 'calc(100dvh - 160px)',
-              height: 'calc(100dvh - 160px)',
+              // header (56) + page padding + footer row: keep the workspace inside one screen
+              minHeight: isMobile ? 300 : 'calc(100dvh - 150px)',
+              height: isMobile ? 'calc(100dvh - 160px)' : 'calc(100dvh - 150px)',
             }}
           >
             <div 
@@ -229,7 +187,7 @@ export const AppLayout: React.FC = () => {
                 ...(isMobile
                   ? {
                       width: '100%',
-                      flex: isLeftPanelOpen ? '1 1 0' : '0 0 48px',
+                      flex: isLeftPanelOpen ? '0.8 1 0' : '0 0 48px',
                       minHeight: isLeftPanelOpen ? 300 : 48,
                     }
                   : {
@@ -241,7 +199,7 @@ export const AppLayout: React.FC = () => {
                     }),
               }}
             >
-              <Suspense fallback={<div className="h-full min-h-[300px] bg-slate-900/50 rounded border border-slate-700 animate-pulse" />}>
+              <Suspense fallback={<div className="panel h-full min-h-[300px]" />}>
                 <CodeEditorPanel 
                   isOpen={isLeftPanelOpen}
                   onToggle={() => setIsLeftPanelOpen(!isLeftPanelOpen)}
@@ -254,8 +212,8 @@ export const AppLayout: React.FC = () => {
                 ...(isMobile
                   ? {
                       width: '100%',
-                      flex: isBottomPanelOpen ? '1 1 0' : '0 0 48px',
-                      minHeight: isBottomPanelOpen ? 300 : 48,
+                      flex: isBottomPanelOpen ? '1.5 1 0' : '0 0 48px',
+                      minHeight: isBottomPanelOpen ? 380 : 48,
                     }
                   : {
                       flex: isBottomPanelOpen ? '1 1 0' : '0 0 48px',
@@ -265,43 +223,37 @@ export const AppLayout: React.FC = () => {
                     }),
               }}
             >
-              <GappedCodePanel
-                isOpen={isBottomPanelOpen}
-                onToggle={() => setIsBottomPanelOpen(!isBottomPanelOpen)}
-                ref={(instance) => {
-                  if (instance) {
-                    generateGapsRef.current = instance.generateGaps;
-                  }
-                }}
-              />
+              <div className="flex flex-col h-full min-h-0">
+                <div className="flex-1 min-h-0">
+                  <GappedCodePanel
+                    isOpen={isBottomPanelOpen}
+                    onToggle={() => setIsBottomPanelOpen(!isBottomPanelOpen)}
+                    ref={(instance) => {
+                      if (instance) {
+                        generateGapsRef.current = instance.generateGaps;
+                      }
+                    }}
+                  />
+                </div>
+                {isBottomPanelOpen && (
+                  <ResultsPanel
+                    ref={(instance) => {
+                      if (instance) {
+                        checkAnswersRef.current = instance.checkAnswers;
+                      }
+                    }}
+                    onAllCorrect={handleAllCorrect}
+                  />
+                )}
+              </div>
             </div>
           </div>
           <div className="relative pb-4">
-            <ResultsPanel
-              ref={(instance) => {
-                if (instance) {
-                  checkAnswersRef.current = instance.checkAnswers;
-                }
-              }}
-              onAllCorrect={handleAllCorrect}
-            />
-            <div className="mt-4">
-              <KeyboardShortcutsFooter />
-            </div>
+            <KeyboardShortcutsFooter />
           </div>
         </div>
       </div>
       <ToastContainer toasts={toasts} onRemove={removeToast} />
-      <button
-        type="button"
-        onClick={() => setIsShortcutsModalOpen(true)}
-        className={`fixed bottom-4 right-4 z-30 md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 shadow-lg touch-manipulation transition-opacity duration-200 ${hideShortcutsFab ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-        title="Shortcuts &amp; About"
-        aria-label="Shortcuts and about"
-        aria-hidden={hideShortcutsFab}
-      >
-        <HelpCircle className="w-6 h-6" />
-      </button>
       <KeyboardShortcutsModal isOpen={isShortcutsModalOpen} onClose={() => setIsShortcutsModalOpen(false)} />
     </div>
   );

@@ -1,6 +1,6 @@
-import { useState, useEffect, useImperativeHandle, forwardRef, useRef } from 'react';
-import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useImperativeHandle, forwardRef, useState } from 'react';
 import { useGapStore } from '../../store/useGapStore';
+import { useGapStates, focusGap, type GapState } from './worksheetState';
 
 export interface ResultsPanelHandle {
   checkAnswers: () => void;
@@ -11,31 +11,38 @@ export interface ResultsPanelProps {
   onAllCorrect?: () => void;
 }
 
+const SEGMENT_STYLES: Record<GapState, string> = {
+  empty: 'bg-rule',
+  filled: 'bg-ink-soft',
+  correct: 'bg-ok',
+  wrong: 'bg-mark',
+};
+
+const STATE_LABEL: Record<GapState, string> = {
+  empty: 'empty',
+  filled: 'filled in',
+  correct: 'correct',
+  wrong: 'incorrect',
+};
+
 export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({ onAllCorrect }, ref) => {
   const validateAnswers = useGapStore((state) => state.validateAnswers);
   const answerKey = useGapStore((state) => state.answerKey);
-  const segments = useGapStore((state) => state.segments);
   const hasChecked = useGapStore((state) => state.hasChecked);
   const setHasChecked = useGapStore((state) => state.setHasChecked);
-  const [showAnswers, setShowAnswers] = useState(false);
-  const answersSectionRef = useRef<HTMLDivElement>(null);
+  const showAnswers = useGapStore((state) => state.showAnswers);
+  const setShowAnswers = useGapStore((state) => state.setShowAnswers);
+  const userAnswers = useGapStore((state) => state.userAnswers);
+  const states = useGapStates();
+  // Re-key the marks on every check so the grading animation replays
+  const [checkRound, setCheckRound] = useState(0);
 
-  // Reset show answers when new gaps are generated
-  useEffect(() => {
-    setShowAnswers(false);
-  }, [segments.length]);
+  const gapIds = Object.keys(answerKey).map(Number).sort((a, b) => a - b);
+  const totalCount = gapIds.length;
+  const filledCount = gapIds.filter((id) => userAnswers[id]?.trim()).length;
+  const result = hasChecked ? validateAnswers() : null;
+  const correctCount = result?.correctCount ?? 0;
 
-  // Only validate if user has explicitly checked answers
-  const validation = hasChecked ? validateAnswers() : {
-    correctCount: 0,
-    totalCount: Object.keys(answerKey).length,
-    correctGaps: [] as number[],
-    incorrectGaps: [] as number[],
-    hint: 'Click "Check Answers" to validate your responses.',
-  };
-  const { correctCount, totalCount, correctGaps, incorrectGaps, hint } = validation;
-
-  // When user has checked and all answers are correct, mark session completed and persist
   useEffect(() => {
     if (hasChecked && totalCount > 0 && correctCount === totalCount) {
       onAllCorrect?.();
@@ -43,110 +50,100 @@ export const ResultsPanel = forwardRef<ResultsPanelHandle, ResultsPanelProps>(({
   }, [hasChecked, correctCount, totalCount, onAllCorrect]);
 
   const handleCheckAnswers = () => {
+    if (totalCount === 0) return;
     setHasChecked(true);
+    setCheckRound((n) => n + 1);
   };
 
-  const handleExpandAnswers = () => {
-    setShowAnswers(true);
-  };
-
-  // Expose checkAnswers function via ref
   useImperativeHandle(ref, () => ({
     checkAnswers: handleCheckAnswers,
-    expandAnswers: handleExpandAnswers,
+    expandAnswers: () => setShowAnswers(true),
   }));
 
-  const handleToggleAnswers = () => {
-    setShowAnswers((prev) => !prev);
-  };
+  if (totalCount === 0) return null;
 
-  const answerEntries = Object.entries(answerKey)
-    .map(([id, answer]) => ({ id: Number(id), answer }))
-    .sort((a, b) => a.id - b.id);
+  let headline: string;
+  let detail: string;
+  if (result) {
+    headline = correctCount === totalCount ? 'All correct' : `${correctCount} of ${totalCount} correct`;
+    detail =
+      correctCount === totalCount
+        ? 'Generate new gaps to practise again.'
+        : result.incorrectGaps.length > 0
+          ? 'Fix the answers crossed out in red.'
+          : 'Fill in the rest, then check again.';
+  } else {
+    headline = `${filledCount} of ${totalCount} filled`;
+    detail = 'Enter moves to the next gap.';
+  }
 
   return (
-    <div className={`border-t border-slate-700 bg-slate-900 px-6 ${showAnswers ? 'py-4' : 'py-0'}`}>
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <div className="mb-1.5">
-            <span className="text-sm font-semibold text-slate-200">
-              Results: {correctCount} / {totalCount} Correct
-            </span>
-          </div>
-          <div className="flex items-center gap-4 mb-1">
-            {correctGaps.length > 0 && (
-              <div className="flex items-center gap-1.5 text-green-400 text-sm">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                <span>Correct: {correctGaps.join(', ')}</span>
-              </div>
-            )}
-            {incorrectGaps.length > 0 && (
-              <div className="flex items-center gap-1.5 text-red-400 text-sm">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-                <span>Incorrect: {incorrectGaps.join(', ')}</span>
-              </div>
-            )}
-          </div>
-          {hint && (
-            <div className="text-xs text-slate-400 mb-2">{hint}</div>
-          )}
-          {showAnswers && answerEntries.length > 0 && (
-            <div ref={answersSectionRef} className="mt-3 pt-3 border-t border-slate-700">
-              <div className="text-xs text-slate-400 mb-2">Answers:</div>
-              <div className="space-y-1">
-                {answerEntries.map(({ id, answer }) => (
-                  <div key={id} className="flex items-center gap-2 text-sm">
-                    <span className="text-slate-400 font-mono">Gap {id}</span>
-                    <span className="text-slate-300">→</span>
-                    <code className="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-200 font-mono text-sm">
-                      {answer}
-                    </code>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Check Answers Button */}
-          <button
-            onClick={handleCheckAnswers}
-            className="px-3 md:px-4 py-2 md:py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 border border-blue-700 rounded text-slate-200 text-xs md:text-sm transition-colors flex items-center gap-1.5 md:gap-2 h-fit touch-manipulation min-h-[44px]"
-            title="Validate your answers"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Check</span>
-          </button>
-          
-          {/* Show/Hide Answers Button */}
-        <button
-          onClick={handleToggleAnswers}
-          className="px-3 md:px-4 py-2 md:py-2 bg-slate-800 border border-slate-700 rounded text-slate-200 text-xs md:text-sm hover:bg-slate-700 active:bg-slate-600 transition-colors flex items-center gap-1.5 md:gap-2 h-fit touch-manipulation min-h-[44px]"
-            title={showAnswers ? 'Hide answer key' : 'Show answer key'}
-          >
-            {showAnswers ? (
-              <>
-                <EyeOff className="w-4 h-4" />
-                <span>Hide Answers</span>
-              </>
-            ) : (
-              <>
-                <Eye className="w-4 h-4" />
-                <span>Show Answers</span>
-              </>
-            )}
-        </button>
-        </div>
+    <section
+      aria-label="Results"
+      className="panel mt-2 md:mt-3 px-3 md:px-4 py-2.5 md:py-3 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2.5 md:gap-5"
+    >
+      <div className="min-w-0 flex-1 md:flex-none md:w-48" aria-live="polite">
+        <p
+          className={`text-[17px] font-semibold leading-tight ${
+            result && correctCount === totalCount ? 'text-ok' : 'text-ink'
+          }`}
+        >
+          {headline}
+        </p>
+        <p className="hidden sm:block mt-0.5 text-[13px] text-graphite leading-snug">{detail}</p>
       </div>
-    </div>
+
+      {/* One segment per gap, in reading order. Stays on one line however many gaps there are. */}
+      <ol
+        className="order-last md:order-none basis-full md:basis-auto flex-1 min-w-0 flex items-center gap-[3px]"
+        aria-label="Gaps"
+      >
+        {gapIds.map((id, index) => {
+          const state = states[id] ?? 'empty';
+          const graded = state === 'correct' || state === 'wrong';
+          return (
+            <li key={`${checkRound}-${id}`} className="flex-1 min-w-[6px] max-w-12">
+              <button
+                type="button"
+                onClick={() => focusGap(document.querySelector('[data-worksheet]'), id)}
+                className="group w-full py-2 -my-2 block"
+                aria-label={`Go to gap ${id}, ${STATE_LABEL[state]}`}
+                title={`Gap ${id}: ${STATE_LABEL[state]}`}
+              >
+                <span
+                  className={`block h-2 rounded-[2px] transition-colors group-hover:opacity-80 ${SEGMENT_STYLES[state]} ${
+                    graded && checkRound > 0 ? 'grade-seg' : ''
+                  }`}
+                  style={graded ? { animationDelay: `${index * 35}ms` } : undefined}
+                />
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => setShowAnswers(!showAnswers)}
+          className="btn-quiet"
+          aria-pressed={showAnswers}
+          title={showAnswers ? 'Hide the answers' : 'Write the answers above the gaps'}
+        >
+          <span className="sm:hidden">Answers</span>
+          <span className="hidden sm:inline">{showAnswers ? 'Hide answers' : 'Show answers'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleCheckAnswers}
+          className="btn-primary"
+          title="Check answers (Ctrl/Cmd + Enter)"
+        >
+          <span className="sm:hidden">Check</span>
+          <span className="hidden sm:inline">Check answers</span>
+        </button>
+      </div>
+    </section>
   );
 });
 

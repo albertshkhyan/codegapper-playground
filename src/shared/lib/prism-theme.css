@@ -1,107 +1,108 @@
-/* Prism.js dark theme for CodeGapper */
-/* Customized to match slate-800/slate-900 dark theme */
+/*
+ * Prism theme for the CodeGapper worksheet.
+ * Restrained "printed textbook" palette: ink for code, color only where it
+ * helps reading. Values mirror the Monaco themes in shared/lib/editorThemes.ts.
+ */
 
-code[class*="language-"],
-pre[class*="language-"] {
-  color: #e2e8f0; /* slate-200 */
+:root {
+  --syn-text: #1a2540;
+  --syn-comment: #7a8496;
+  --syn-keyword: #1f3fa8;
+  --syn-string: #2d6a3e;
+  --syn-number: #8a3b8f;
+  --syn-function: #7a4a12;
+  --syn-property: #3a4660;
+  --syn-punct: #5a6478;
+}
+
+:root[data-theme='dark'] {
+  --syn-text: #e7eaf0;
+  --syn-comment: #7c8699;
+  --syn-keyword: #8fb0ff;
+  --syn-string: #9ad7a8;
+  --syn-number: #e2a6e6;
+  --syn-function: #f0c483;
+  --syn-property: #c3c9d5;
+  --syn-punct: #9aa3b5;
+}
+
+code[class*='language-'],
+pre[class*='language-'] {
+  color: var(--syn-text);
   background: none;
   text-shadow: none;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
-  font-size: 14px;
+  font-family: inherit;
+  font-size: inherit;
   text-align: left;
   white-space: pre;
   word-spacing: normal;
   word-break: normal;
   word-wrap: normal;
-  line-height: 1.5;
   tab-size: 2;
   hyphens: none;
 }
 
-pre[class*="language-"] {
-  padding: 0;
-  margin: 0;
-  overflow: auto;
-}
-
-:not(pre) > code[class*="language-"],
-pre[class*="language-"] {
-  background: transparent;
-}
-
-/* Inline code */
-:not(pre) > code[class*="language-"] {
-  padding: 0;
-  border-radius: 0;
-  white-space: normal;
-}
-
-/* Token colors matching dark theme */
 .token.comment,
 .token.prolog,
 .token.doctype,
 .token.cdata {
-  color: #64748b; /* slate-500 */
+  color: var(--syn-comment);
   font-style: italic;
 }
 
-.token.punctuation {
-  color: #cbd5e1; /* slate-300 */
+.token.punctuation,
+.token.operator {
+  color: var(--syn-punct);
+}
+
+.token.keyword,
+.token.atrule,
+.token.important,
+.token.selector {
+  color: var(--syn-keyword);
+  font-weight: 500;
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.template-string,
+.token.inserted {
+  color: var(--syn-string);
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol,
+.token.null,
+.token.undefined {
+  color: var(--syn-number);
+}
+
+.token.function,
+.token.class-name,
+.token.builtin {
+  color: var(--syn-function);
 }
 
 .token.property,
 .token.tag,
-.token.boolean,
-.token.number,
-.token.constant,
-.token.symbol,
-.token.deleted {
-  color: #f87171; /* red-400 */
-}
-
-.token.selector,
 .token.attr-name,
-.token.string,
-.token.char,
-.token.builtin,
-.token.inserted {
-  color: #4ade80; /* green-400 */
+.token.variable,
+.token.parameter {
+  color: var(--syn-property);
 }
 
-.token.operator,
-.token.entity,
-.token.url,
-.language-css .token.string,
-.style .token.string {
-  color: #60a5fa; /* blue-400 */
+.token.deleted {
+  color: rgb(var(--mark));
 }
 
-.token.atrule,
-.token.attr-value,
-.token.keyword {
-  color: #a78bfa; /* violet-400 */
-}
-
-.token.function,
-.token.class-name {
-  color: #fbbf24; /* amber-400 */
-}
-
-.token.regex,
-.token.important,
-.token.variable {
-  color: #fb7185; /* rose-400 */
-}
-
-.token.important,
 .token.bold {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .token.italic {
   font-style: italic;
-}
-
-.token.entity {
-  cursor: help;
 }

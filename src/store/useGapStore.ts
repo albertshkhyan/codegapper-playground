@@ -14,6 +14,8 @@ interface GapStore {
   gapSettings: GapSettings;
   status: SessionStatus;
   hasChecked: boolean;
+  /** Whether the answer key is revealed on the worksheet */
+  showAnswers: boolean;
   selectedLanguage: string;
   /** Message from the last failed gap generation; null when it succeeded. */
   generateError: string | null;
@@ -25,6 +27,7 @@ interface GapStore {
   setStatus: (status: SessionStatus) => void;
   resetGapSettings: () => void;
   setHasChecked: (checked: boolean) => void;
+  setShowAnswers: (show: boolean) => void;
   setSelectedLanguage: (language: string) => void;
   clearGenerateError: () => void;
   validateAnswers: () => {
@@ -45,6 +48,7 @@ const initialState = {
   gapSettings: defaultGapSettings,
   status: 'todo' as SessionStatus,
   hasChecked: false,
+  showAnswers: false,
   selectedLanguage: DEFAULT_LANGUAGE,
   generateError: null as string | null,
 };
@@ -71,6 +75,7 @@ export const useGapStore = create<GapStore>((set, get) => ({
           answerKey,
           userAnswers: {},
           hasChecked: false,
+          showAnswers: false,
           generateError: null,
         });
       } catch (error) {
@@ -106,6 +111,10 @@ export const useGapStore = create<GapStore>((set, get) => ({
 
   setHasChecked: (checked: boolean) => {
     set({ hasChecked: checked });
+  },
+
+  setShowAnswers: (show: boolean) => {
+    set({ showAnswers: show });
   },
 
   setSelectedLanguage: (language: string) => {

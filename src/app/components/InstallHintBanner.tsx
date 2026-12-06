@@ -44,13 +44,13 @@ export const InstallHintBanner: React.FC<InstallHintBannerProps> = ({ canInstall
   return (
     <div
       role="status"
-      className="flex items-center justify-between gap-3 py-2 px-3 bg-slate-700/90 text-slate-200 text-sm border-b border-slate-600"
+      className="flex items-center justify-between gap-3 py-2 px-3 bg-hover text-ink text-sm border-b border-rule-strong"
     >
       <span>Add to Home Screen for a full-screen experience.</span>
       <button
         type="button"
         onClick={handleDismiss}
-        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-200 p-2 flex-shrink-0"
+        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-graphite hover:text-ink p-2 flex-shrink-0"
         aria-label="Dismiss"
       >
         <X className="w-4 h-4" />
