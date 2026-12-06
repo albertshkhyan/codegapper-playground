@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, CheckCircle2 } from 'lucide-react';
+import { X, Check, AlertCircle, Info } from 'lucide-react';
 
 interface ToastProps {
   message: string;
@@ -8,39 +8,33 @@ interface ToastProps {
   onClose: () => void;
 }
 
-export const Toast: React.FC<ToastProps> = ({ 
-  message, 
-  type = 'success', 
-  duration = 3000,
-  onClose 
-}) => {
+const ICONS = {
+  success: <Check className="w-4 h-4 text-ok" strokeWidth={2.5} />,
+  error: <AlertCircle className="w-4 h-4 text-mark" />,
+  info: <Info className="w-4 h-4 text-graphite" />,
+};
+
+export const Toast: React.FC<ToastProps> = ({ message, type = 'success', duration, onClose }) => {
+  // Errors stay a little longer so they can be read
+  const timeout = duration ?? (type === 'error' ? 6000 : 3000);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onClose();
-    }, duration);
-
+    const timer = setTimeout(onClose, timeout);
     return () => clearTimeout(timer);
-  }, [duration, onClose]);
-
-  const bgColor = type === 'success' 
-    ? 'bg-green-600' 
-    : type === 'error' 
-    ? 'bg-red-600' 
-    : 'bg-blue-600';
+  }, [timeout, onClose]);
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 animate-in slide-in-from-bottom-2">
-      <div className={`${bgColor} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px] max-w-md`}>
-        {type === 'success' && <CheckCircle2 className="w-5 h-5 flex-shrink-0" />}
-        <span className="flex-1 text-sm font-medium">{message}</span>
-        <button
-          onClick={onClose}
-          className="text-white hover:text-slate-200 transition-colors flex-shrink-0"
-          aria-label="Close"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
+    <div
+      role={type === 'error' ? 'alert' : 'status'}
+      className={`flex items-start gap-3 min-w-[280px] max-w-md pl-3.5 pr-2 py-2.5 rounded-md border bg-raised text-ink text-sm shadow-[0_10px_30px_-14px_rgb(var(--scrim)/0.45)] ${
+        type === 'error' ? 'border-mark/50' : 'border-rule-strong'
+      }`}
+    >
+      <span className="mt-0.5 shrink-0">{ICONS[type]}</span>
+      <span className="flex-1 leading-snug pt-px">{message}</span>
+      <button type="button" onClick={onClose} className="icon-btn -my-1 shrink-0" aria-label="Dismiss">
+        <X className="w-4 h-4" />
+      </button>
     </div>
   );
 };

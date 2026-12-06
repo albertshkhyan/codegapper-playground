@@ -90,7 +90,11 @@ export async function highlightCode(code: string, language: string): Promise<str
     return Prism.highlight(code, grammar as Grammar, prismLang);
   } catch (error) {
     console.warn(`Failed to highlight code with language: ${language}`, error);
-    // Fallback to plain text
-    return code;
+    // Fallback to escaped plain text (callers render this as HTML)
+    return escapeHtml(code);
   }
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

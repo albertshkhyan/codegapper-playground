@@ -2,47 +2,340 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/*
+ * CodeGapper — "graphite and pencil" design tokens
+ *
+ * A sketchbook on a drafting table: graphite ink on neutral paper with no blue
+ * tint, and a yellow pencil as the one accent (focus, highlight, and the primary
+ * button in dark mode). Red is reserved for wrong answers, green for correct
+ * ones, amber for likely typos. Colors are RGB channels so Tailwind's opacity
+ * modifiers keep working.
+ */
+
+/* Latin subset only, so the offline (PWA) cache stays small */
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2')
+    format('woff2-variations');
 }
 
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  background-color: #0f172a;
-  color: #f1f5f9;
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: 231 230 225;       /* the drafting table */
+    --surface: 244 243 239;      /* panel chrome */
+    --raised: 252 252 250;       /* the sheet itself, fields */
+    --hover: 237 236 231;
+    --pressed: 227 226 220;
+    --rule: 220 218 211;         /* faint pencil ruling */
+    --rule-strong: 189 186 177;
+    --ink: 38 37 35;             /* graphite */
+    --ink-soft: 66 64 60;
+    --graphite: 102 99 93;
+    --faint: 141 137 129;
+    --on-ink: 252 252 250;
+    --primary: 38 37 35;         /* primary button */
+    --on-primary: 252 252 250;
+    --mark: 194 54 31;           /* red pencil */
+    --ok: 42 117 72;
+    --highlight: 247 212 76;     /* yellow pencil */
+    --pencil: 247 212 76;        /* brand yellow, same in both modes */
+    --on-highlight: 38 37 35;
+    --warn: 142 98 0;
+    --margin: 232 180 168;       /* margin line */
+    --scrim: 20 19 17;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --canvas: 22 22 21;          /* charcoal, no blue */
+    --surface: 29 29 27;
+    --raised: 36 36 34;
+    --hover: 44 44 41;
+    --pressed: 53 52 49;
+    --rule: 51 50 47;
+    --rule-strong: 74 72 68;
+    --ink: 236 234 228;
+    --ink-soft: 208 205 197;
+    --graphite: 161 157 148;
+    --faint: 122 119 112;
+    --on-ink: 29 29 27;
+    --primary: 247 212 76;       /* the yellow pencil carries the action in the dark */
+    --on-primary: 29 29 27;
+    --mark: 255 138 115;
+    --ok: 127 207 152;
+    --pencil: 247 212 76;
+    --highlight: 138 112 26;     /* deep enough that light text stays readable on it */
+    --on-highlight: 255 243 196;
+    --warn: 242 193 78;
+    --margin: 74 44 38;
+    --scrim: 6 6 5;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-serif antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+    font-optical-sizing: auto;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: rgb(var(--ink));
+  }
+
+  ::selection {
+    background: rgb(var(--highlight) / 0.6);
+    color: rgb(var(--on-highlight));
+  }
+
+  /* One consistent, clearly visible keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  code, kbd, pre, samp {
+    @apply font-mono;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-#root {
-  min-height: 100dvh;
+@layer components {
+  /* Buttons: one primary (graphite; pencil yellow in dark), one secondary (outlined), one quiet (text) */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] border px-3 py-1.5 text-sm font-medium
+      transition-colors duration-150 touch-manipulation select-none
+      disabled:cursor-not-allowed disabled:opacity-45 min-h-[44px] md:min-h-[34px];
+  }
+  .btn-primary {
+    @apply btn border-primary bg-primary text-on-primary hover:bg-primary/85 hover:border-primary/85 active:bg-primary;
+  }
+  .btn-secondary {
+    @apply btn border-rule-strong bg-raised text-ink hover:bg-hover active:bg-pressed;
+  }
+  .btn-quiet {
+    @apply btn border-transparent bg-transparent text-ink-soft hover:bg-hover hover:text-ink active:bg-pressed;
+  }
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-[5px] text-graphite transition-colors duration-150
+      hover:bg-hover hover:text-ink active:bg-pressed touch-manipulation
+      min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px];
+  }
+  .field {
+    @apply rounded-[5px] border border-rule-strong bg-raised px-2.5 py-1.5 text-sm text-ink
+      placeholder:text-faint focus:border-ink focus:outline-none;
+  }
+
+  /* A panel is a sheet on the desk: hairline edge, no drop shadow */
+  .panel {
+    @apply rounded-md border border-rule bg-surface;
+  }
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-rule px-4 py-2.5;
+  }
+  .panel-title {
+    @apply text-[15px] font-semibold tracking-[-0.005em] text-ink;
+  }
+
+  kbd.key {
+    @apply inline-flex min-w-[1.6em] items-center justify-center rounded-[4px] border border-rule-strong
+      border-b-2 bg-raised px-1.5 py-px font-mono text-[11px] text-ink-soft;
+  }
 }
 
-/* Mobile touch optimizations */
+/* ---------- Worksheet ---------- */
+
+/* Ruled paper: one pale line per code line, with a red margin line */
+.worksheet {
+  --line: 2.25rem;
+  background-color: rgb(var(--raised));
+  background-image:
+    linear-gradient(to right, transparent calc(3.25rem - 1px), rgb(var(--margin)) calc(3.25rem - 1px), rgb(var(--margin)) 3.25rem, transparent 3.25rem),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), rgb(var(--rule) / 0.7) calc(var(--line) - 1px), rgb(var(--rule) / 0.7) var(--line));
+  /* Offset the ruling so each rule sits just under the text baseline (sheet has 1rem top padding) */
+  background-position: 0 0, 0 0.5rem;
+  background-attachment: local;
+}
+
+.worksheet-line {
+  min-height: var(--line);
+  line-height: var(--line);
+}
+
+/* A gap is a blank to write on, not a form field */
+.gap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+  margin: 0 0.15em;
+}
+.gap-input {
+  font: inherit;
+  color: rgb(var(--ink));
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid rgb(var(--ink-soft));
+  border-radius: 0;
+  padding: 0 0.3em;
+  height: 1.6em;
+  line-height: 1.6em;
+  outline: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.gap-input::placeholder {
+  color: transparent;
+}
+.gap-input:focus {
+  background-color: rgb(var(--highlight) / 0.55);
+  border-bottom-color: rgb(var(--ink));
+}
+.gap-num {
+  position: absolute;
+  top: -0.95em;
+  left: 0.1em;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 500;
+  color: rgb(var(--faint));
+  pointer-events: none;
+  user-select: none;
+}
+.gap[data-state='correct'] .gap-input {
+  border-bottom-color: rgb(var(--ok));
+  color: rgb(var(--ok));
+}
+.gap[data-state='wrong'] .gap-input {
+  border-bottom-color: rgb(var(--mark));
+  color: rgb(var(--mark));
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.gap[data-state='wrong'] .gap-input:focus {
+  text-decoration: none;
+}
+/* Likely typo: underlined like a spelling mark rather than crossed out */
+.gap[data-state='close'] .gap-input {
+  border-bottom-color: rgb(var(--warn));
+  color: rgb(var(--ink));
+  text-decoration: underline wavy rgb(var(--warn));
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.gap[data-state='close'] .gap-input:focus {
+  text-decoration: none;
+}
+.gap[data-state='close'] .gap-num { color: rgb(var(--warn)); }
+.gap[data-state='correct'] .gap-num,
+.gap[data-state='close'] .gap-num,
+.gap[data-state='wrong'] .gap-num {
+  font-weight: 600;
+}
+.gap[data-state='correct'] .gap-num { color: rgb(var(--ok)); }
+.gap[data-state='wrong'] .gap-num { color: rgb(var(--mark)); }
+
+/* A hint pencilled in above the gap: same place as a correction, but quieter */
+.gap-hint {
+  position: absolute;
+  bottom: calc(100% + 0.1em);
+  left: 1.1em;
+  white-space: pre;
+  font-family: theme('fontFamily.mono');
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: rgb(var(--graphite));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The correction a teacher writes above a wrong answer */
+.gap-correction {
+  position: absolute;
+  bottom: calc(100% + 0.1em);
+  left: 1.1em; /* clear of the gap number */
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+  white-space: nowrap;
+  font-family: theme('fontFamily.serif');
+  font-style: italic;
+  font-size: 12px;
+  line-height: 1;
+  color: rgb(var(--mark));
+  pointer-events: none;
+}
+
+/* The one orchestrated moment: grading marks land one after another */
+@keyframes mark-in {
+  from { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+.grade-mark {
+  animation: mark-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes seg-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.grade-seg {
+  transform-origin: left center;
+  animation: seg-in 220ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* ---------- Mobile touch ---------- */
 @media (max-width: 768px) {
-  /* Prevent text selection on buttons for better touch experience */
   button {
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
-    user-select: none;
   }
-  
-  /* Improve input touch targets */
-  input[type="text"] {
-    -webkit-appearance: none;
-    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.1);
-  }
-  
   /* Prevent zoom on input focus (iOS) */
-  input[type="text"],
+  input[type='text'],
   textarea,
   select {
     font-size: 16px !important;
   }
 }
 
-/* Touch manipulation for better performance */
 .touch-manipulation {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Code editor popups (find, autocomplete, hover, menus) ---------- */
+.monaco-editor .find-widget,
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover,
+.monaco-editor .monaco-menu,
+.monaco-editor .context-view {
+  font-family: theme('fontFamily.serif') !important;
+  border-radius: 6px;
+}
+.monaco-editor .find-widget .monaco-inputbox,
+.monaco-editor .find-widget input {
+  font-family: theme('fontFamily.mono') !important;
+  border-radius: 4px;
+}
+.monaco-editor .find-widget {
+  box-shadow: 0 10px 30px -14px rgb(var(--scrim) / 0.45) !important;
 }

@@ -7,8 +7,19 @@ function App() {
   const generateGaps = useGapStore((state) => state.generateGaps);
 
   useEffect(() => {
-    const exampleCode = `if (user.isAdmin && user.isActive) {
-  grantAccess();
+    const exampleCode = `async function loadProfile(userId) {
+  const response = await fetch(\`/api/users/\${userId}\`);
+  if (!response.ok) {
+    throw new Error('Could not load profile');
+  }
+
+  const user = await response.json();
+  const roles = user.roles.filter((role) => role.active);
+
+  return {
+    name: user.name.trim(),
+    isAdmin: roles.some((role) => role.name === 'admin'),
+  };
 }`;
     setInputCode(exampleCode);
     setTimeout(() => {

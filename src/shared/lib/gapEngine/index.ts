@@ -31,7 +31,9 @@ export function generateGaps(
     gapSettings.nodeTypes.literals.strings ||
     gapSettings.nodeTypes.literals.numbers ||
     gapSettings.nodeTypes.literals.booleans ||
-    gapSettings.nodeTypes.literals.nullUndefined;
+    gapSettings.nodeTypes.literals.nullUndefined ||
+    gapSettings.nodeTypes.objectKeys ||
+    gapSettings.nodeTypes.arrayElements;
   
   if (!hasEnabledNodeTypes) {
     return {
@@ -83,4 +85,5 @@ export function generateGaps(
 }
 
 export { parseCodeToAST, collectAllEligibleNodes, selectRandomGapNodes };
+export { findOperatorStart, removeOverlappingNodes } from './gapStrategy';
 export type { Segment } from './types';

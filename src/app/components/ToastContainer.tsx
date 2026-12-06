@@ -14,7 +14,7 @@ interface ToastContainerProps {
 
 export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onRemove }) => {
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+    <div className="fixed bottom-4 left-4 right-4 sm:right-auto z-50 flex flex-col gap-2" aria-live="polite">
       {toasts.map((toast) => (
         <Toast
           key={toast.id}
